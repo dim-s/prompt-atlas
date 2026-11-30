@@ -7,7 +7,7 @@
 | id | адресат | триггеры | мишень (кратко) |
 |----|---------|----------|------------------|
 | [L-0001-rename-residual-token](L-0001-rename-residual-token.md) | executor | rename, model-version, new-model, cross-vendor-claim, residual-token, stale-claim, sampling, grep, follow-up, every-other-current, first-documented, only-model, quantifier-claim | утверждение о множестве моделей (ставшее ложным или своё «first/only/every») не сверено grep-ом с репо |
-| [L-0002-status-claim-wider-than-done](L-0002-status-claim-wider-than-done.md) | executor | changelog, briefing, findings, status-doc, verified-claim, second-source, done-claim, nothing-new, negative-claim, source-tag, first-source, source-notes, each-file | статус-утверждение (в т.ч. «нового нет», тег [1ст], «см. Source notes каждого файла») общей фразой шире сделанного |
+| [L-0002-status-claim-wider-than-done](L-0002-status-claim-wider-than-done.md) | executor | changelog, briefing, findings, status-doc, verified-claim, second-source, done-claim, nothing-new, negative-claim, source-tag, first-source, source-notes, each-file, not-subject, skip-list | статус-утверждение (в т.ч. «нового нет», «Не предмет» без прочитанной карточки, тег [1ст], «см. Source notes каждого файла») общей фразой шире сделанного |
 
 ## candidate
 
