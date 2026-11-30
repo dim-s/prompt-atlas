@@ -13,7 +13,8 @@
 
 | id | адресат | триггеры | мишень (кратко) |
 |----|---------|----------|------------------|
-| [L-0003-param-fact-from-lossy-read](L-0003-param-fact-from-lossy-read.md) | executor | webfetch, paraphrase, raw-source, curl-md, hf-raw, merged-cells, api-table, effort-field, thinking-toggle, reasoning-knob, negative-claim, param-mapping, capability-badge, model-card, strip-markup | факт о параметре или возможности модели (бейдж supported) взят из пересказа WebFetch / плоской таблицы / очищенной от тегов разметки, не сверен с сырой разметкой |
+| [L-0003-param-fact-from-lossy-read](L-0003-param-fact-from-lossy-read.md) | executor | webfetch, paraphrase, raw-source, scout-draft, subagent-report, verbatim-quote, documented-vs-inferred, grep-quote, curl-md, hf-raw, merged-cells, api-table, effort-field, thinking-toggle, negative-claim, param-mapping, capability-badge, strip-markup | факт или «дословная» цитата первоисточника взяты из промежуточного слоя (пересказ WebFetch, черновик разведчика, очищенная разметка), не сверены со строкой raw |
+| [L-0004-check-cannot-go-red](L-0004-check-cannot-go-red.md) | executor | plan, verification-step, fact-check, sample, check-input, red-criterion, grep-triage, gate-plan | проверка в плане не может покраснеть: вход из проверяемого продукта или нет критерия провала и срока |
 
 ---
 
