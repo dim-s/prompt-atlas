@@ -14,12 +14,12 @@ Current lineup with ids, status and the reasoning knob per model: [`references/l
 
 | Vendor | Models covered |
 |---|---|
-| **Anthropic Claude** | **Fable 5.1 / Mythos 5.1** (Sep 2026; Mythos: Project Glasswing only) / **Opus 5.5** (Sep 22 2026) / **Sonnet 5.5** (Sep 28 2026) / **Haiku 5.5** (Oct 7 2026) / previous: Fable 5, Opus 5, Sonnet 5 |
-| **OpenAI GPT** in Codex CLI | **GPT-6 Astra** (Sep 2026) / **GPT-6.1 Sol** (Sep 29 2026) / **GPT-6.1 Terra** (Oct 26 2026) / GPT-6 Sol / Luna / **GPT-Live 1** (voice, GA Sep 10) / previous: GPT-5.6 Sol / Terra / Luna |
+| **Anthropic Claude** | **Fable 5.2 / Mythos 5.2** (Nov 9 2026; Mythos: verified organizations only) / **Opus 5.5** (Sep 22 2026) / **Sonnet 5.5** (Sep 28 2026) / **Haiku 5.5** (Oct 7 2026) / previous: Fable 5.1, Fable 5, Opus 5, Sonnet 5 |
+| **OpenAI GPT** in Codex CLI | **GPT-6.2 Astra / GPT-6.2 Sol** (Nov 17 2026) / GPT-6 Astra (Sep 2026) / **GPT-6.1 Sol** (Sep 29 2026) / **GPT-6.1 Terra** (Oct 26 2026) / GPT-6 Sol / Luna / **GPT-Live 1.1** (voice, Nov 19) / GPT-Live 1 (GA Sep 10) / previous: GPT-5.6 Sol / Terra / Luna |
 | **Google Gemini** in Gemini CLI | **Gemini 4 Carbon** (GA Nov 10 2026) / **Neon** (Nov 18) / **Hydrogen** (Nov 12) / Argon (Oct 13) / 3.1 Pro / **3.8 Flash** (also serves `gemini-3.7-flash`) / **3.5 Flash-Lite**; 3.6 Flash and older in `archive/` |
 | **Moonshot Kimi** | **K3.1 Pro** (Oct 2026) / K3 / K2.7-Code and K2.6 (closed to new users 31.10, retiring end Dec 2026) |
-| **Z.ai GLM** | **GLM-5.3 / 5.3-Flash / FlashX** (Aug 2026) / GLM-5.2 |
-| **Alibaba Qwen frontier** | **Qwen3.8-Max** (open weights 2.4T-A95B) / **Qwen3.8-Flash** (open `Qwen3.8-Flash-Next`) / **Qwen3.8-Omni-Flash** / Qwen3.7-Max |
+| **Z.ai GLM** | **GLM-5.4** (Nov 23 2026, Coding Plan only — Model API pending) / **GLM-5.3 / 5.3-Flash / FlashX** (Aug 2026) / GLM-5.2 |
+| **Alibaba Qwen frontier** | **Qwen4-Max** (GA Nov 16 2026, hosted-only) / Qwen3.8-Max (open weights 2.4T-A95B) / **Qwen3.8-Flash** (open `Qwen3.8-Flash-Next`) / **Qwen3.8-Omni-Flash** / Qwen3.7-Max |
 | **DeepSeek** | **V4.1 Flash** (`deepseek-flash`, build 1017 since Oct 17; old Flash ids route here) / **V4-Pro** (build 0813) — full 2026 version lineage in `deepseek.md` |
 | **xAI Grok** | **Grok 4.7** / **Grok 4.6** (500K context) — Grok 5 still unshipped as of 31.10 |
 | **Mistral frontier** | **Mistral Large 4** (weights Oct 29 2026) / Small 4 / Ministral 14B / retiring: Large 3, Medium 3.5 (2027-04-30) |
@@ -61,11 +61,13 @@ The workflow branches on target class at Step 2a — Class 1 follows the frontie
 
 API/SDK parameter values (`temperature`, `max_tokens`, `reasoning_effort`, `text.verbosity`, `thinking_level`, `extra_body.thinking`, DeepSeek's `thinking` toggle + `reasoning_effort`, `enable_thinking` value choice), Codex `config.toml`, MCP server registration, hook scripts, Python/TS code around the SDKs, LoRA / SFT training data design. Those belong to vendor docs or other specialized skills.
 
-Also out of scope: decision models (state + typed questions in, calibrated probabilities out — no system prompt to word) and speech-to-speech voice models other than GPT-Live 1.
+Also out of scope: decision models (state + typed questions in, calibrated probabilities out — no system prompt to word) and speech-to-speech voice models other than GPT-Live 1 / 1.1.
 
 **Known limit:** on a case-insensitive filesystem (default macOS), a Claude Code session whose working directory is `references/models/` auto-loads `claude.md` as if it were a `CLAUDE.md` — run sessions from the repo root.
 
 **Known gap:** Google's prompt-design page has an "Agentic workflows" section with an evaluated agentic system-instruction template (`ai.google.dev/gemini-api/docs/prompting-strategies`, read 2026-11-21); `models/gemini.md` does not cover it yet.
+
+**Known stale spots (found 2026-11-30 while adding the flagship pack, not fixed):** `gpt.md` header lists retirement targets `gpt-5.6-*`, while OpenAI's deprecations page now names `gpt-6.1-sol` / `gpt-6.1-terra` / `gpt-6-luna`; `glm.md` § The Claude-Code-router pattern says "200K+" and `glm.md:19` names old model generations; `qwen-frontier.md` § Qwen3.7-Max (two generations behind) and its "released too recently" line; `matrix.md` Table C has no Qwen3.8 row; Qwen3.8-27B and `qwen3.8-max-0902` are not listed.
 
 The skill **surfaces** non-wording levers (e.g., "raise `effort` before rewriting", "switch to a different quant") as conversation points when relevant — but never embeds them into the artifact under review.
 
@@ -172,12 +174,12 @@ prompt-atlas/
     ├── multilingual.md            non-EN prompt handling — applies to BOTH classes
     │
     ├── models/                    vendor-specific deltas
-    │   ├── claude.md              Fable 5.1 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 + Fable 5 / Opus 5 / Sonnet 5
-    │   ├── gpt.md                 GPT-6 Astra / 6.1 Sol / 6.1 Terra / 6 Sol / Luna / GPT-Live 1 + GPT-5.6
+    │   ├── claude.md              Fable 5.2 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 + Fable 5.1 / Fable 5 / Opus 5 / Sonnet 5
+    │   ├── gpt.md                 GPT-6.2 Astra / 6.2 Sol / 6 Astra / 6.1 Sol / 6.1 Terra / 6 Sol / Luna / GPT-Live 1.1 / 1 + GPT-5.6
     │   ├── gemini.md              Gemini 4 Carbon / Neon / Hydrogen / Argon / 3.1 Pro / 3.8 Flash / 3.5 Flash-Lite
     │   ├── kimi.md                Kimi K3.1 Pro / K3 / K2.7-Code / K2.6 (retiring) — forced thinking, Agent Swarms
-    │   ├── glm.md                 Z.ai GLM-5.3 / 5.3-Flash / FlashX / 5.2 — reasoning_effort + Claude-Code-router pattern
-    │   ├── qwen-frontier.md       Qwen3.8-Max / 3.8-Flash / 3.8-Omni-Flash / 3.7-Max
+    │   ├── glm.md                 Z.ai GLM-5.4 / 5.3 / 5.3-Flash / FlashX / 5.2 — reasoning_effort + Claude-Code-router pattern
+    │   ├── qwen-frontier.md       Qwen4-Max / 3.8-Max / 3.8-Flash / 3.8-Omni-Flash / 3.7-Max
     │   ├── deepseek.md            V4.1 Flash / V4-Pro + 2026 version lineage — user-prompt-priority pattern
     │   ├── grok.md                xAI Grok 4.7 / 4.6 — the 1M → 500K window regression, `guidelines` param
     │   ├── mistral-frontier.md    Mistral Large 4 / Small 4 / Ministral 14B (+ retiring Large 3, Medium 3.5)

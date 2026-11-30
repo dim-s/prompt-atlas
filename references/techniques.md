@@ -415,7 +415,7 @@ After completing a task that involves tool use, provide a quick summary of the w
 
 ### Opus 5: verbosity no longer calibrates, and effort is not the lever
 
-Fable 5.x and Sonnet 5 shorten simple answers and lengthen open-ended ones on their own (Sonnet 5.5 / Haiku 5.5: not re-documented; Opus 5.5 is Opus 5's baseline here — the vendor's "40% less verbose" is a launch-post claim, so measure), so the snippets above are a fallback. On Opus 5 they're mandatory: default responses run long, and lowering `effort` cuts thinking volume without reliably shortening the visible answer. Prompt for it, and repeat the reminder near the end of a long system prompt:
+Fable 5 / 5.1 and Sonnet 5 shorten simple answers and lengthen open-ended ones on their own (Fable 5.2: not re-documented — its guide says *"Effort has little effect on the length of assistant turn responses. Use prompting to change the length and tone of replies."*; Sonnet 5.5 / Haiku 5.5: not re-documented; Opus 5.5 is Opus 5's baseline here — the vendor's "40% less verbose" is a launch-post claim, so measure), so the snippets above are a fallback. On Opus 5 they're mandatory: default responses run long, and lowering `effort` cuts thinking volume without reliably shortening the visible answer. Prompt for it, and repeat the reminder near the end of a long system prompt:
 
 ```
 Keep responses focused, brief, and concise. Keep disclaimers and caveats short, and spend most of the response on the main answer. When asked to explain something, give a high-level summary unless an in-depth explanation is specifically requested.
@@ -815,7 +815,7 @@ Five "demonstration" examples consume both attention and tokens, and on GPT-5.5 
 
 **Rule**: control reasoning depth with the API knob, not prompt wording.
 
-Every current frontier vendor exposes a reasoning-depth parameter — Claude `effort`, OpenAI / xAI / most others `reasoning_effort` / `reasoning.effort`, Gemini `thinking_level`. Ladders, defaults and whether thinking can be switched off differ per model (GPT-6 Astra / 6.1 Sol have no `none`; Opus 5.5 can't disable thinking): read the knob column in `lineup.md`.
+Every current frontier vendor exposes a reasoning-depth parameter — Claude `effort`, OpenAI / xAI / most others `reasoning_effort` / `reasoning.effort`, Gemini `thinking_level`. Ladders, defaults and whether thinking can be switched off differ per model (GPT-6 Astra / 6.1 Sol have no `none`, GPT-6.2 Astra / Sol reject it; Opus 5.5 can't disable thinking): read the knob column in `lineup.md`.
 
 **The one documented exception:** Muse Spark Open takes a `Reasoning strength: N.` line in the system prompt that overrides `reasoning_effort` (`models/meta.md § Muse Spark Open`) — a vendor control string for that model only, not a precedent.
 

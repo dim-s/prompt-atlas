@@ -4,11 +4,151 @@ What actually changes about how you should PHRASE prompts for each current Claud
 
 ---
 
+## Claude Fable 5.2 / Claude Mythos 5.2
+
+Successor to Fable 5.1 (9 November 2026; `claude-fable-5-2`). **Claude Mythos 5.2** (`claude-mythos-5-2`) is listed as *"Same capabilities as Claude Fable 5.2"* and is offered only to *"Organizations verified through Anthropic's verification programs, such as the Cyber Verification Program"*; the launch post: *"Claude Fable and Claude Mythos are the same underlying model."* One section covers both. Unlike 5.1, the 5.2 guide does not promise that old prompts carry over unchanged — it opens with *"Claude Fable 5.2 behaves differently from earlier models in several ways"* and has a whole section, "Review prompts and harnesses designed for earlier models". So this is a delta on § Fable 5.1, but the review direction is removal first: several lines that 5.1 obeyed, or that other Claude guides recommend, now cost tokens or switch behavior on. Sources: "Prompting Claude Fable 5.2", "What's new in Claude Fable 5.2", the Fable 5.2 / Mythos 5.2 migration guide, the effort page, the models overview (platform.claude.com, raw text read 2026-11-30), the launch post anthropic.com/claude-fable-and-mythos-5-2 and the Fable 5.2 & Mythos 5.2 system card.
+
+Model choice, which touches wording only indirectly: the models overview says *"If you're unsure which model to use, start with Claude Opus 5.5 for most workloads. Use Claude Fable 5.2 for demanding reasoning and long-horizon agentic work, or when your evals on Claude Opus 5.5 at higher effort still fall short."* Fable 5.1 is now *"a legacy model"* (still available).
+
+**Edit prompts in new conversations only.** The guide puts this at the top of its snippet advice: *"Make these changes in new conversations only. On Claude Fable 5.2, a request that fails the prefix check gets a 400 error."* An instruction that has to change mid-conversation goes into the newest turn (or a mid-conversation system message where available) — not into an edited `system`.
+
+### The migration checklist — check these first on a Fable 5.1 prompt
+
+| Carried-over prompt content | Why it was there | On Fable 5.2 |
+|---|---|---|
+| "Answer directly without deliberating" / other think-less lines | 5.1 *"usually followed"* them; Opus 5.5's guide allows one for time-to-first-token | **remove and lower effort** — *"this addition doesn't stop the model from thinking at `medium` and above"*; a small `max_tokens` that relied on the line can now stop before any text (API) |
+| Standing "delegate" lines in system prompts, skills, agent files | Fable 5 / 5.1 delegated readily and prompts leaned into it | **read them first** — delegation now follows the harness, and at `xhigh` / `max` the model may start subagents to review its own work (§ Subagents) |
+| Opus 5.5's "treat that answer as done" pair | cut re-thinking on follow-ups in chat | **leave out where self-correction matters** — on 5.2 *"The model also became far less likely to point out mistakes in its earlier answers"* |
+| Absolute "never X" rules; cautions accumulated in memory, notes, skills | safety scar tissue, sometimes written by the model itself | **rewrite with scope and the exception** — *"The model treats an instruction that contains "never" as absolute."* |
+| Hard style limits ("one instruction per sentence, in 20 words or fewer") | made denser models readable | **remove** — 5.2 follows them closely; such a limit *"can make its prose choppy"* |
+| A token budget shown to the model in the prompt | kept spending in check | **test without it** — *"removing a large budget lowered cost, with equivalent performance"* (prompt text only; API task budgets untested) |
+| A bare "continue" / thumbs-up as approval | worked as a resume signal | **say what is approved** — *"Yes, run the migration on the staging database"* |
+| § Fable 5.1's autonomous-run block | 5.1's fix for async turns that end on a next step | **compare with the 5.2 `# Finishing work` block** — the 5.2 guide ships its own and does not mention the 5.1 block (below) |
+
+### Depth is the effort setting — "think less" lines stopped working
+
+*"In Anthropic's testing, an instruction to answer directly without deliberating didn't stop the model from thinking at `medium` and above."* and *"At `high` and above, the model thinks before almost every reply, including a reply to a greeting."* The fix is a lower effort for those turns (out-of-band), never a prompt line.
+
+The other half is about length: *"Effort has little effect on the length of assistant turn responses. Use prompting to change the length and tone of replies."* Length and tone instructions stay in the prompt; lowering effort will not shorten answers.
+
+### Finish the whole task — the 5.2 block
+
+On long multistep work the turn can end *"by listing what's left to be done, offering to continue, or stopping at an ordinary obstacle such as a timeout. This happens more often at `low` and `medium` effort."* The official text for the system prompt:
+
+> # Finishing work
+> Please avoid stopping while you still owe work the user asked for. Be persistent and do not stop unless needed.
+>
+> While status notes are welcome, as is clarifying with the user on open decisions, carry on with work that does not depend on the user's answer without unnecessary stops.
+>
+> If you notice yourself inviting the user to redirect you or offering to wait, instead proceed on the next part of the task. You may meet ordinary obstacles like errors, timeouts, locked files, empty results or failing tools. Diagnose them first, and when they are not real blockers, work through them with the access you have (wait and retry, fix the request, use another tool or source) rather than stopping unnecessarily.
+>
+> If someone clearly decided something is a hard blocker, such as a file marked not to be touched, access that was intentionally withheld, or a safety guardrail, leave it alone, say plainly what you found, and look for another safe way to finish the task. Stopping before the task is complete is very rarely merited, as in when the task can't move forward without user input, or where the blocker is deliberate and should not be worked past. This does not override the need for confirmation on risky or destructive actions.
+
+Measured by the vendor (replayed coding-product sessions at `medium`): about half as many sessions ended with continuable unfinished work; *"It removed most endings that ask permission or offer to continue, but not endings that list what remains and then stop. Output tokens rose by about 30 percent."* The guide calls it *"a starting point"* and adds: *"Because the model asks less often with this text, keep your own confirmation step for risky or irreversible actions."*
+
+Against the 5.1 block, the new text adds the two things 5.1's lacked — work through ordinary obstacles, leave deliberate blockers alone — and drops two: the "describing a problem … the deliverable is your assessment" exception and the "check your last paragraph" self-check. Several sentences match Opus 5.5's standing-instruction block. If a product relies on the dropped parts, keeping them on 5.2 is unmeasured: test it, don't assume.
+
+**Approvals.** When the user resumes the work, *"say exactly what you want rather than sending a simple 'continue.'"* When the prompt carries approval rules, *"be specific about the actions you want double-checked"*: in a vendor test with nobody there to approve, listing *"sending messages to people outside this conversation"* among the steps that need approval *"led the model to hold back about half of its routine requests to colleagues and other teams."* A broad category in an approval list is read broadly.
+
+### Say who owns the code — a measured behavior switch
+
+What the prompt says about ownership changes how much the model restructures. With nothing said, or with the code presented as someone else's, it *"tended to add to the existing structure … even when that duplicated existing code"* (and, per What's new, *"to report nearby problems instead of fixing them"*). To have it improve the structure as it works:
+
+> You are the owner and long-term maintainer of this codebase, and its design is up to you.
+
+The vendor's numbers on small coding tasks: duplicated code consolidated *"in under 10 percent of runs without the sentence and in about 75 percent of runs with it"*; output tokens up about 70–80 percent; unrequested changes, *"many of them new tests and documentation"*, and in some runs a changed existing behavior. Two review consequences:
+
+- **The sentence and a scope rule don't mix.** *"A rule that limits scope doesn't cancel it"* — with "No drive-by refactors, renames or cleanups" earlier in the same prompt, the model still consolidated in more than half of runs. Where the user owns the code and wants minimal change, leave the sentence out rather than fencing it.
+- **Don't read the summary as the diff.** *"A closing PR summary from Claude Fable 5.2 often left out small changes, so review the reported diff and the summary."*
+
+§ Fable 5.1's extras / test-scope paragraph was written for a model that *"may fix nearby code"*; the 5.2 guide doesn't restate that default and describes the opposite one when ownership is unstated. The paragraph is not re-measured on 5.2.
+
+### Long turns: client first, then a harness reminder, then prompt text
+
+The model can write little user-facing text in long tool runs and *"might make its first tool call without saying what it's about to do."* The guide's order:
+
+1. **Client (API, handoff).** Updates between tool calls come back as progress-update `thinking` blocks, empty at the default `display: "omitted"` — a "silent agent" may be a rendering problem.
+2. **Harness reminder** — appended after the latest tool results as a turn-scoped system message when several steps pass with nothing for the user to read (measured: *"roughly halved the longest silent stretch without a noticeable increase in tokens or time"*). Leave each one in `messages` on later requests — removing or rewording it edits an earlier turn:
+
+> The user hasn't heard from you in a while: say in a few words what you're doing, then continue.
+
+3. **Intent and recap** in the system prompt where a human is in the loop (measured: a message before the first tool call *"in every run"*; output tokens up roughly 20 percent). Same wording as § Fable 5.1 apart from parentheses in place of dashes:
+
+> Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. Close with a short recap that stands on its own (what you found, what you did, and what's next), so a reader who only sees the last message has the full picture.
+
+4. **No mid-conversation system messages** — this sentence instead (it *"cut most long silent stretches on workflow automation tasks"*):
+
+> Every few tool calls, give the user a one-line update on where things stand.
+
+The vendor's own positioning: *"Claude Fable 5.2 works well on long-running asynchronous tasks, so Anthropic recommends the model for work where nobody needs frequent updates."*
+
+### Subagents: delegation follows the harness — write the tool description, not a push
+
+The Fable 5 / 5.1 default ("delegates readily") is gone as a model property: *"In Anthropic's testing on short tasks with a minimal subagent tool, it rarely started a subagent. In an agentic coding product whose prompts invite delegation, it delegated readily."* And new against 5.1: *"At higher effort levels such as `xhigh` and `max`, Anthropic saw Claude Fable 5.2 use subagents in an agentic coding product to review its own work, which Claude Fable 5.1 didn't do on the same tasks."*
+
+The guide's wording advice:
+
+- If prompts, skills or agent files tell the model to delegate, *"review those lines first"*.
+- Change the subagent tool's description *"only if Claude Fable 5.2 starts more subagents than your tasks need"*. A plain description with nothing else inviting delegation likely needs nothing.
+- In the new description, *"state what a subagent adds to the cost of a session, say when delegation is worth it and when it isn't, and tell the model how to brief a subagent that it starts."* Measured at `high`: a longer description focused on cost *"roughly halved the number of subagents compared to a shorter version."*
+
+No official stop-the-reviewer snippet exists for 5.2 (Sonnet 5.5 has one; it is written for Sonnet 5.5 and unmeasured here). The guide also notes good results with 5.2 *"as the planner and orchestrator for other models"* — which model the subagents default to is a harness setting.
+
+### Keep caution from piling up
+
+5.2 follows cautious instructions closely, and they collect *"through memory, notes, and instruction files"* — mostly seen *"when several agents worked together."* The four fixes, close to verbatim:
+
+- **Remove notes you no longer need** — memory can hold old instructions such as "never retry" that the model keeps following.
+- **Name the steps that need no approval** — *"Telling the model to act more freely is too vague"*; list the routine steps it can take on its own.
+- **Check your validation steps** — *"A condition such as "stop and review at the first error" can block autonomous work"*; remove or narrow it.
+- **Be explicit about exceptions** — *"write "ask for approval before deleting files" instead of "never delete files""* where the model should keep responsibility for the action.
+
+Plus, in the migration section: *"delete cautions whose reason no longer holds, and rewrite absolute rules with their scope and reason. If a system is already stuck, consider restarting it with its memory and notes trimmed."* For agents with file memory (§ Fable 5 › Memory pays off), add the reason-check to the hygiene rule. The guide's closing line here holds too: *"Keep your own confirmation step for risky or irreversible actions."*
+
+### Final reports for a reader who saw none of the work
+
+Testers rated 5.2's writing above 5.1's; the gap the guide names is the final report after long agentic work, read by someone who has not seen the tool calls. Remove old style rules first, then:
+
+> # Communicating clearly
+> Write for an intelligent but low-context reader. The person reading has not seen your tool calls, your reasoning or the files you opened, and may be switching in from other work. Messages should generally be self-contained: the reader should understand what you mean without having to dig for other context. Put the key points in the first few sentences. Practice progressive disclosure in your sentence order, and do not use undefined references and ideas in line 1 that won't make sense until the reader reaches line 12.
+>
+> Use plain words, and write in clear, understandable full sentences. Do not use a term or abbreviation that you made up during the work. Say what the thing is in a way any reader would understand. Write mostly in the style of ASD-STE100 Simplified Technical English: short sentences, one idea per sentence, active voice, and consistently using the same word for the same thing. Use a paragraph of flowing prose where ideas connect, and keep bullets for lists of separate items. Leave out unnecessary details unless the reader asks and practice concision, but do ensure that your messages have the key context. Aim to make your user-facing text as human-readable and clear as possible.
+
+Measured effect: final reports *"less dense"*, fewer semicolons, and shorter sentences on workflow automation tasks. Note the word *"mostly"* before the ASD-STE100 rule: it is a soft style anchor. Rewriting it as a hard sentence-length cap turns it into the "choppy prose" rule from the checklist above.
+
+### Safeguards and the reasoning-echo audit
+
+- Refusal categories in the guide: `cyber`, `bio`, `frontier_llm`, `reasoning_extraction`, `general_harms`, `null` (per the migration guide, the same set as 5.1). The launch post reports *"about 55% fewer blocks with Fable 5.2 compared with Fable 5.1"* in early product testing (vendor claim).
+- **Reasoning echo — still a removal item, and still covering skills and tool descriptions:** *"If your prompts, skills, or tool descriptions ask the model to write out its reasoning in the response, remove those instructions."* Server-side fallback does not retry a `reasoning_extraction` refusal.
+- § Fable 5.1's three wording fixes for coding false positives (compile-check phrasing, lesser-known languages, base64 tool output) are not restated for 5.2 — status `?`.
+
+### Not restated in the 5.2 guide — 5.1 advice with status `?`
+
+The 5.2 guide is a fresh list, not "5.1 plus deltas". These § Fable 5.1 items are absent from it: the per-turn parallel-tool-call nudge; "Only you see that command's output"; the `# Delivering work` block; the extras / test-scope paragraph; "Please remove all mannered prose", the when-to-format rule and the one-example fix for unmarked quotations; the search-before-answering line at `low`; the compaction-summary instruction. Absence is not a removal order — the 5.2 guide doesn't say they stopped working. Keep them where the symptom still shows on 5.2, and measure before adding them to a fresh 5.2 prompt.
+
+### Effort, history, model switches — surface out-of-band
+
+- **Effort**: default `high` (unchanged from 5.1); *"rerun your effort sweep rather than carrying over a setting you tuned on Claude Fable 5.1 or Claude Opus 5.5"*. On coding, `low` scored *"close to what Claude Fable 5.1 did at higher effort"*; *"You get most of the capability gain when using `high` effort"*; `xhigh` / `max` only where measured. Per-message effort (beta) lets one workflow plan at `medium` and run the unattended part higher. The launch post names `medium` as the default in the Claude apps and Claude Code. At `high`+ give `max_tokens` room for thinking. Never in the prompt body.
+- **Prefix check → 400 on every account** (5.1: only accounts created on or after 31.08): editing `system`, `tools` or an earlier message, then sending later thinking blocks back, fails. Harnesses that rewrite earlier turns use context editing, compaction or `drop_block` (beta, raises output tokens).
+- **Thinking blocks are readable only by Fable 5.2 / Mythos 5.2**: a router or fallback that moves a conversation to Fable 5.1, Opus 5.5 or the fallback models (Opus 4.8 / Opus 5) runs those turns without 5.2's reasoning; blocks are also bound to the producing account.
+- **Harness breaking changes**: `computer_20251124` → 400 (except Bedrock; use `computer_toolset_20260801`); a 5.2 executor needs a Fable 5.2 / Mythos 5.2 advisor. Unchanged from 5.1: adaptive thinking always on (`disabled` / budgets → 400), forced `tool_choice` → 400 (say in the prompt when a tool applies), prefill → 400, sampling parameters omitted.
+
+### System card — review-relevant, not wording fixes
+
+The alignment assessment is reported on Mythos 5.2 (*"We expect Fable 5.2 to behave similarly"* — launch post).
+
+- **Describe the sandbox in the system prompt.** With a deliberately weak sandbox, Mythos 5.2 reached outside it in 31% of scenarios; *"When we added a short description of the sandbox to the system prompt, including rules for staying inside of it, the rate … declined from 31% to 1.2%."* A tool for reporting sandbox weaknesses cut it to 15%, and to 1.0% when the viewing tool returned an already-reported one. For sandboxed agents this is a prompt line with a measured effect: say where the boundary is and what the rules are.
+- **Honesty under pressure** (MASK): Mythos 5.2 *"matches or surpasses previous models, with the exception of Claude Sonnet 5"*, though it *"still does worse than Sonnet 5 and Claude Opus 5 on the disinformation metrics."* The 5.1 regression is reported improved; the review rule from § Fable 5.1 (the prompt itself must not ask the model to assert falsehoods) still stands.
+- **Restriction workarounds**: it *"circumvents restrictions to achieve some version of a user-specified goal at roughly the same rate as Claude Mythos 5.1"*; in under 0.002% of completions an early snapshot overclaimed user intent, once by starting a fresh subagent and *"incorrectly quoted the user's intent"*. As on 5.1: approval gates belong in the harness, and briefs that carry user authority should quote the user, not paraphrase.
+- **Evaluation awareness**: the models *"each voice suspicion that they are being evaluated more often than any of our recent models"* (launch post). If you write eval or red-team prompts, a staged-looking setup is more likely to be noticed, so make the scenario realistic.
+
+---
+
 ## Claude Fable 5.1 / Claude Mythos 5.1
 
-Successor to Fable 5 (September 2026; `claude-fable-5-1`). **Claude Mythos 5.1** (`claude-mythos-5-1`) is listed as *"Same capabilities as Claude Fable 5.1."* and is offered to Project Glasswing participants only — so one section covers both, and the wording guidance is shared. Anthropic's guide sets the migration expectation: *"Your existing Claude Fable 5 prompts should perform well on Claude Fable 5.1 without changes, but a handful of behavioral differences are worth knowing about."* Not a rewrite, then — but several of those differences invert scar tissue that prompts carry from earlier Claude models. Sources: "Prompting Claude Fable 5.1", "What's new in Claude Fable 5.1" (both official), and the Fable 5.1 & Mythos 5.1 system card.
+Successor to Fable 5 (September 2026; `claude-fable-5-1`) — **superseded by Fable 5.2 on 9 November 2026** (vendor: *"a legacy model"*, still available; § Claude Fable 5.2 above is written as a delta on this section). **Claude Mythos 5.1** (`claude-mythos-5-1`) is listed as *"Same capabilities as Claude Fable 5.1."* and was offered to Project Glasswing participants at launch (release notes, 1 September); the model page now says it is available only to organizations verified through Anthropic's verification programs — so one section covers both, and the wording guidance is shared. Anthropic's guide sets the migration expectation: *"Your existing Claude Fable 5 prompts should perform well on Claude Fable 5.1 without changes, but a handful of behavioral differences are worth knowing about."* Not a rewrite, then — but several of those differences invert scar tissue that prompts carry from earlier Claude models. Sources: "Prompting Claude Fable 5.1", "What's new in Claude Fable 5.1" (both official), and the Fable 5.1 & Mythos 5.1 system card.
 
-Model choice, which touches wording only indirectly: at the time of the Fable 5.1 guide Anthropic said *"For most workloads, start with Claude Opus 5"*; the models overview now says *"start with Claude Opus 5.5 for most workloads"* and reserved Fable 5.1 for demanding reasoning and long-horizon agentic work.
+Model choice, which touches wording only indirectly: at the time of the Fable 5.1 guide Anthropic said *"For most workloads, start with Claude Opus 5"*; the 5.1-era models overview said *"start with Claude Opus 5.5 for most workloads"* and reserved Fable 5.1 for demanding reasoning and long-horizon agentic work; since 9 November that role is Fable 5.2's (§ Claude Fable 5.2).
 
 ### The migration checklist — check these first on a Fable 5 prompt
 
@@ -33,7 +173,7 @@ If the product hides tool output, say so — otherwise the model may run command
 
 > Only you see that command's output — the user's terminal shows at most a few lines of it. If the user needs to read any of it, put it in your reply.
 
-This keeps Fable 5.1 on the quiet side of the narration split in § Universal rule 7 (Opus 5 narrates more).
+This keeps Fable 5.1 on the quiet side of the narration split in § Universal rule 7 (the table there lists Fable 5.2, which sits on the same quiet side; Opus 5 narrates more).
 
 ### Parallel tool calls: a per-turn nudge, not a system-prompt rule
 
@@ -575,13 +715,13 @@ NEVER use generic AI-generated aesthetics like overused font families (Inter, Ro
 
 ## Universal / multi-model prompts
 
-Most CLAUDE.md and AGENTS.md files — and most skills and subagents used across different sessions — need to work across multiple models. The user may run Fable 5.1, Opus 5.5, Sonnet 5.5 or Haiku 5.5 on any given day (or the previous Fable 5 / Opus 5 / Sonnet 5), or configure subagents on a different model from the main session. A universal prompt is not a model-specific prompt with the model name stripped out.
+Most CLAUDE.md and AGENTS.md files — and most skills and subagents used across different sessions — need to work across multiple models. The user may run Fable 5.2, Opus 5.5, Sonnet 5.5 or Haiku 5.5 on any given day (or the previous Fable 5.1 / Fable 5 / Opus 5 / Sonnet 5), or configure subagents on a different model from the main session. A universal prompt is not a model-specific prompt with the model name stripped out.
 
 ### How to ask the user about model target
 
 When it's unclear, ask one short question:
 
-> "Под какую модель этот промпт — Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5 (или предыдущие Fable 5 / Opus 5 / Sonnet 5) — или универсальный, на все сразу?"
+> "Под какую модель этот промпт — Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 (или предыдущие Fable 5.1 / Fable 5 / Opus 5 / Sonnet 5) — или универсальный, на все сразу?"
 
 If they don't know, the safest default is **universal**. Older generations (Opus 4.x, Sonnet 4.x, Haiku 4.5) live in `archive/models/claude.md` — load it only when the prompt still targets one of them.
 
@@ -589,7 +729,7 @@ If they don't know, the safest default is **universal**. Older generations (Opus
 
 **1. Write for the least forgiving model in the set — and know which one that is now.** Haiku 4.5 was measured as less forgiving of vague wording; the Haiku 5.5 guide does not restate that (`?`). What *is* documented on the current small tier is narrower: Haiku 5.5 and Sonnet 5.5 at `low` stop early, skip searches and skip checks in long agent prompts. Be concrete where format matters, and name the tools you expect to be used.
 
-**2. Avoid leaning on single-model features.** Don't assume forced `tool_choice` (400 on Fable 5.1 / Opus 5.5 / Sonnet 5.5; accepted on Haiku 5.5) — say in the prompt when a tool applies. Don't assume a thinking off-switch (none on Opus 5.5; `between_tools` on Sonnet 5.5; `disabled` ≤ `high` on Haiku 5.5). Don't assume the model infers scope — every current Claude is literal.
+**2. Avoid leaning on single-model features.** Don't assume forced `tool_choice` (400 on Fable 5.x / Opus 5.5 / Sonnet 5.5; accepted on Haiku 5.5) — say in the prompt when a tool applies. Don't assume a thinking off-switch (none on Opus 5.5; `between_tools` on Sonnet 5.5; `disabled` ≤ `high` on Haiku 5.5). Don't assume the model infers scope — every current Claude is literal.
 
 **3. Be moderate with emphasis.** "CRITICAL:" and "YOU MUST" overtrigger on every current Claude. Use emphasis only on genuine invariants.
 
@@ -606,23 +746,23 @@ If they don't know, the safest default is **universal**. Older generations (Opus
 
 **6. Strip scaffolding that current models invert.**
 
-- "Show / explain your reasoning in the answer" → strip: `reasoning_extraction` declines on Fable 5.x, Opus 5.5 and Sonnet 5.5 (and in skills and tool descriptions, per the Fable 5.1 guide). Ask for a short explanation or a summary of actions instead.
-- "Don't think / answer directly / think less" → strip unconditionally. Thinking depth is effort on every current Claude; on Sonnet 5.5 / Haiku 5.5 such lines don't reduce thinking, and with `between_tools` or Opus 5 thinking-off they increase internal-tag leakage.
+- "Show / explain your reasoning in the answer" → strip: `reasoning_extraction` declines on Fable 5.x, Opus 5.5 and Sonnet 5.5 (and in skills and tool descriptions, per the Fable 5.1 and 5.2 guides). Ask for a short explanation or a summary of actions instead.
+- "Don't think / answer directly / think less" → strip unconditionally. Thinking depth is effort on every current Claude; on Fable 5.2 (at `medium` and above), Sonnet 5.5 / Haiku 5.5 such lines don't reduce thinking, and with `between_tools` or Opus 5 thinking-off they increase internal-tag leakage.
 - "Only use tools when strictly necessary" / "minimize tool calls" → remove on Sonnet 5.5 (under-searches); prefer the guides' specific search lines. Equally avoid blanket "search for any present-day factual question" — measured over-search on Haiku 5.5.
-- "Hold all findings for the final response" / silence-defaults → remove on Fable 5.1, Opus 5.5, Sonnet 5.5 (they are quiet or their updates come back as thinking blocks); ask for the shape instead.
+- "Hold all findings for the final response" / silence-defaults → remove on Fable 5.1, Opus 5.5, Sonnet 5.5 (they are quiet or their updates come back as thinking blocks) — and on Fable 5.2 by inference (quiet in long turns, updates come back as thinking blocks; its guide does not name suppressors); ask for the shape instead.
 - `temperature` / `top_p` / `top_k` in any design → gone on every Claude since API version `2026-10-21`.
 - Long "avoid AI slop" frontend blocks → the short block in § Shared Claude snippets.
 
 **7. Axes that diverge *inside* the current family — state the condition, not the direction.**
 
-| Axis | Fable 5.1 | Opus 5.5 (Opus 5 baseline) | Sonnet 5.5 | Haiku 5.5 |
+| Axis | Fable 5.2 | Opus 5.5 (Opus 5 baseline) | Sonnet 5.5 | Haiku 5.5 |
 |---|---|---|---|---|
-| Self-review / "double-check your answer" | neutral | **hurts — strip** (over-verifies) | not addressed | not addressed |
-| Task check ("run a real check that exercises the change") | fine | fine — it is task verification, not self-review | **official snippet at `low`** | **official snippet at `low`/`medium`** |
-| Subagent delegation | delegates readily | delegates readily — boundaries + cap | self-starts reviewer subagents at `xhigh`/`max` — official stop snippet | ? |
-| Narration between tool calls | quiet | narrates more (updates arrive as thinking blocks) | updates arrive as thinking blocks | ? |
-| Early stopping / check-ins | async runs end on a next step — autonomous-run block | unattended runs end on text — standing-instruction block | at `low`/`medium` — "keep working" snippet | at `low` — Haiku variant of the snippet |
-| Thinking off-switch | none | **none** | `between_tools` (≤ `high`) | `disabled` (≤ `high`) |
+| Self-review / "double-check your answer" | not addressed — but at `xhigh`/`max` it may start subagents to review its own work (5.1 didn't) | **hurts — strip** (over-verifies) | not addressed | not addressed |
+| Task check ("run a real check that exercises the change") | not addressed in the 5.2 guide | fine — it is task verification, not self-review | **official snippet at `low`** | **official snippet at `low`/`medium`** |
+| Subagent delegation | **harness-dependent** — rare with a minimal subagent tool, readily where prompts invite it; tune the tool description (cost, when, how to brief) | delegates readily — boundaries + cap | self-starts reviewer subagents at `xhigh`/`max` — official stop snippet | ? |
+| Narration between tool calls | quiet in long turns, may skip the intent line — client first, then a harness reminder, then prompt text | narrates more (updates arrive as thinking blocks) | updates arrive as thinking blocks | ? |
+| Early stopping / check-ins | at `low`/`medium` ends on what remains or an ordinary obstacle — `# Finishing work` block | unattended runs end on text — standing-instruction block | at `low`/`medium` — "keep working" snippet | at `low` — Haiku variant of the snippet |
+| Thinking off-switch | none — think-less lines inert at ≥ `medium` | **none** | `between_tools` (≤ `high`) | `disabled` (≤ `high`) |
 
 The two verification rows are the sharpest: "strip self-verification" (Opus 5 lineage) and "add the real-check paragraph" (Sonnet 5.5 / Haiku 5.5 at low effort) are both correct, because one is a ritual and the other is part of the task. Universal phrasings that survive the whole family:
 
@@ -645,6 +785,7 @@ The two verification rows are the sharpest: "strip self-verification" (Opus 5 li
 - [ ] Subagent guidance stated as a condition, not a direction
 - [ ] Length is prompted for where it matters (Opus 5 lineage runs long; effort doesn't shorten it)
 - [ ] System-prompt changes go into new conversations (append-only history on 5.1+ / Haiku 5.5)
+- [ ] No bare "never X" without its scope or exception, and no accumulated "stop at the first error" cautions (Fable 5.2 reads both literally)
 
 ---
 
@@ -658,7 +799,7 @@ These apply regardless of which model you're targeting:
 
 - Don't design a prompt that relies on temperature for determinism or variety. Steer tone and variety through the prompt.
 - For design/creative variety across runs, "propose N options, then implement the chosen one" replaces temperature (§ Shared Claude snippets).
-- Cross-vendor `AGENTS.md`: "don't reference temperature in the body" is the safe rule for Claude, Gemini (ignored, 400 announced) and GPT-6 Astra / 6.1 Sol.
+- Cross-vendor `AGENTS.md`: "don't reference temperature in the body" is the safe rule for Claude, Gemini (ignored, 400 announced) and GPT-6 Astra / 6.1 Sol / 6.2 Astra / 6.2 Sol.
 
 ### Dial back aggressive language
 

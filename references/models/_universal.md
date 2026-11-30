@@ -10,7 +10,7 @@ Multiple overlapping cases. Read the relevant section.
 
 | Case | Section |
 |---|---|
-| Prompt must work across multiple Claude versions (Fable 5.1 + Opus 5.5 + Sonnet 5.5 + Haiku 5.5, and the previous 5.0 generation) | § Universal Claude → `models/claude.md` |
+| Prompt must work across multiple Claude versions (Fable 5.2 + Opus 5.5 + Sonnet 5.5 + Haiku 5.5, and the previous Fable 5.1 / 5.0 generation) | § Universal Claude → `models/claude.md` |
 | Prompt must work across multiple GPT versions (GPT-6.x + 5.6) | § Universal GPT → `models/gpt.md` |
 | Prompt must work across multiple Gemini models (Gemini 4 Carbon / Neon / Hydrogen / Argon + 3.x Pro / Flash / Flash-Lite) | § Universal Gemini → `models/gemini.md` |
 | Prompt must work across two or three frontier vendors (Claude + GPT + Gemini) | § Cross-vendor (three-vendor) |
@@ -32,7 +32,7 @@ Most production CLAUDE.md / AGENTS.md fall into one of these — pure single-mod
 
 ## Universal GPT
 
-**Lives in `models/gpt.md § Universal / multi-version GPT prompts`** (GPT-6 Astra / 6.1 Sol / 6.1 Terra / 6 Sol / 6 Luna + 5.6; older 5.x in `archive/models/gpt.md`). The short version for a cross-vendor reader: write outcome-first and state each rule once (5.6 measured the cost of repetition); length as a task requirement, `text.verbosity` for the default; output contract in `json_schema`; no persona; effort `none` and sampling exist only on some tiers (Astra / 6.1 Sol have neither), so a cross-tier prompt assumes neither.
+**Lives in `models/gpt.md § Universal / multi-version GPT prompts`** (GPT-6.2 Astra / 6.2 Sol / GPT-6 Astra / 6.1 Sol / 6.1 Terra / 6 Sol / 6 Luna + 5.6; older 5.x in `archive/models/gpt.md`). The short version for a cross-vendor reader: write outcome-first and state each rule once (5.6 measured the cost of repetition); length as a task requirement, `text.verbosity` for the default; output contract in `json_schema`; no persona; effort `none` and sampling exist only on some tiers (Astra / 6.1 Sol have neither), so a cross-tier prompt assumes neither.
 
 ---
 
@@ -71,15 +71,15 @@ A prompt that works across K3.1 Pro, K3, K2.7-Code and K2.6. The K2 series (K2.7
 
 ## Universal GLM
 
-A prompt that works across GLM-5.3 (incl. 5.3-Flash / FlashX) and GLM-5.2. GLM-5.1 / 5 / 4.6 are archived. The family-wide rule — heavy host system prompts suppress thinking — applies to both; the mitigation is the `reasoning_effort` param (5.3: `low`/`high`/`max`, default `max`, **no off-switch**; 5.2: `high`/`max` plus the `thinking` toggle). Prose `<reasoning_content>` re-injection is the fallback for routers that don't forward the param.
+A prompt that works across GLM-5.4 (Coding Plan only), GLM-5.3 (incl. 5.3-Flash / FlashX) and GLM-5.2. GLM-5.1 / 5 / 4.6 are archived. The family-wide rule — heavy host system prompts suppress thinking — applies to all of them (on 5.4 not re-documented, `?`); the mitigation is the effort param (5.4 on the Coding Plan: Claude Code `/effort`, `low`/`high`/`max`, default `max`, `disabled` → `low` and still thinks; 5.3: `low`/`high`/`max`, default `max`, **no off-switch**; 5.2: `high`/`max` plus the `thinking` toggle). Prose `<reasoning_content>` re-injection is the fallback for routers that don't forward the param.
 
 ### Rules
 
 **1. Keep host-side overhead in mind.** Through Claude Code Router, OpenCode, Cline or similar, every kilobyte stacks on the router's injection — target <4 KiB load-bearing.
 
-**2. Don't pin model identity.** The "I am Claude" distillation artifact is documented on GLM-5 / 5.1 and `?` on 5.2 / 5.3 — functional roles only either way.
+**2. Don't pin model identity.** The "I am Claude" distillation artifact is documented on GLM-5 / 5.1 and `?` on 5.2 / 5.3 / 5.4 — functional roles only either way.
 
-**3. Reasoning lever = the param;** keep a re-injection block only where the router doesn't forward it. On 5.3 a "don't think" line is unimplementable.
+**3. Reasoning lever = the param;** keep a re-injection block only where the router doesn't forward it. On 5.3 and 5.4 a "don't think" line is unimplementable.
 
 **4. `json_schema` over `json_object`.** **5. Outcome-first beats step prescription.**
 
@@ -96,7 +96,7 @@ A prompt that works across GLM-5.3 (incl. 5.3-Flash / FlashX) and GLM-5.2. GLM-5
 
 ## Universal frontier Qwen
 
-A prompt that works across Qwen3.8-Max, Qwen3.8-Flash, Qwen3.8-Omni-Flash and Qwen3.7-Max. 3.7 Plus / 3.6 Plus / 3.6-Max-Preview / 3-Max-Thinking are archived. **Frontier Qwen only** — small local Qwen is `small-local.md § Alibaba Qwen`.
+A prompt that works across Qwen4-Max, Qwen3.8-Max, Qwen3.8-Flash, Qwen3.8-Omni-Flash and Qwen3.7-Max. 3.7 Plus / 3.6 Plus / 3.6-Max-Preview / 3-Max-Thinking are archived. **Frontier Qwen only** — small local Qwen is `small-local.md § Alibaba Qwen`.
 
 ### Rules
 
@@ -104,9 +104,9 @@ A prompt that works across Qwen3.8-Max, Qwen3.8-Flash, Qwen3.8-Omni-Flash and Qw
 
 **2. Add self-verification** — load-bearing on Qwen for completeness ("before finishing, review your response and check that every requested element is covered"). In a set that includes the Opus 5 lineage, gate it (Cross-vendor (4+)).
 
-**3. The thinking lever is a parameter.** 3.8: `reasoning_effort` (low/medium/xhigh, default xhigh) + `enable_thinking`; the **Max open weights (`Qwen3.8-2.4T-A95B`) are thinking-only**. 3.7-Max: the toggle. Never write "think step by step" or "don't think".
+**3. The thinking lever is a parameter.** Qwen4-Max: `reasoning_effort` (low/high/xhigh, default high; `none` disables) + `enable_thinking`. 3.8: `reasoning_effort` (low/medium/xhigh, default xhigh) + `enable_thinking`; the **Max open weights (`Qwen3.8-2.4T-A95B`) are thinking-only**. 3.7-Max: the toggle. Never write "think step by step" or "don't think".
 
-**4. Reasoning continuity differs by surface:** `preserve_thinking` is on by default on hosted Max / Omni-Flash and in the open Flash-Next card, **off** on hosted `qwen3.8-flash`. Don't write prompts that depend on earlier reasoning being visible.
+**4. Reasoning continuity differs by surface:** `preserve_thinking` is on by default on hosted `qwen4-max`, `qwen3.8-max`, Omni-Flash and in the open Flash-Next card, **off** on hosted `qwen3.8-flash`. Don't write prompts that depend on earlier reasoning being visible.
 
 **5. Don't assume 1M-context reliability** — validate before long-context patterns.
 
@@ -166,7 +166,7 @@ The hardest classic case: an `AGENTS.md` or system prompt meant to work on **two
 | Subagent spawning | Opus 5 lineage / Fable delegate readily — boundaries + cap | Codex spawns what's defined | Spawns what's defined; supports remote subagents | Be explicit when you want delegation |
 | Output format | Prose constraints work | Push to `json_schema` | Push to `response_json_schema` | Prefer schema for all three |
 | Aggressive emphasis | Overuse → overtriggering on every current Claude | Mostly inert noise | Inert noise | Reserve ALL-CAPS / "CRITICAL:" for safety invariants only |
-| **Sampling params in body** | **Every Claude: 400 at any value (API version `2026-10-21`)** | Tunable on 5.6; **GPT-6 Astra / 6.1 Sol: unsupported; 6.1 Terra / 6 Sol / 6 Luna: only at effort `none`** | **Ignored on Gemini 4 / 3.6+ (400 announced; out-of-range already 400 on Neon / Hydrogen); defaults on earlier 3.x** | Don't reference sampling anywhere, and don't build variety on it — all three vendors have removed or pinned the lever. Use "propose N directions" |
+| **Sampling params in body** | **Every Claude: 400 at any value (API version `2026-10-21`)** | Tunable on 5.6; **GPT-6 Astra / 6.1 Sol / 6.2 Astra / 6.2 Sol: unsupported; 6.1 Terra / 6 Sol / 6 Luna: only at effort `none`** | **Ignored on Gemini 4 / 3.6+ (400 announced; out-of-range already 400 on Neon / Hydrogen); defaults on earlier 3.x** | Don't reference sampling anywhere, and don't build variety on it — all three vendors have removed or pinned the lever. Use "propose N directions" |
 | **Response length default** | **Opus 5 runs long and does not calibrate** (effort won't shorten it) — concision must be prompted | **5.6 is terser than 5.5** — a carried-over "be brief" overcorrects | 3.6 Flash ~17% terser than 3.5 Flash; 3.8 Flash works harder | ⚠️ **Live contradiction.** State length as a task requirement ("at most 5 bullets", "one paragraph per finding"); never as a global disposition |
 | Instruction repetition | Tolerated; a short concision reminder near the end is recommended on Opus 5 | **Measured cost on 5.6** (leaner prompts: +10–15% score, −41–66% tokens) | Concise input is a family rule; verbose prompts get over-analyzed | Say each thing once, in its own section; if an echo is needed for Opus 5, keep it to one short line |
 | **Negative constraint position** | Anywhere | Anywhere | **At end (drops early negatives)** | Place at end of file (strictest wins) |
@@ -233,7 +233,7 @@ OpenAI's strong recommendation; Anthropic and Google both tolerate either. Pick 
 
 **6. Don't reference sampling parameters in body — and don't design around them.**
 
-Every Claude rejects `temperature` / `top_p` / `top_k` at any value since API version `2026-10-21`; Gemini 4 and 3.6+ ignore them (400 announced; earlier 3.x keep defaults); GPT-6 Astra / 6.1 Sol don't accept them and the other GPT-6.x tiers only at effort `none`. Only GPT-5.6 still tunes freely. Don't write "use temperature 0.3" in any cross-vendor body, and don't build a prompt whose variety depends on the knob — steer it through wording ("propose N directions, then implement the chosen one").
+Every Claude rejects `temperature` / `top_p` / `top_k` at any value since API version `2026-10-21`; Gemini 4 and 3.6+ ignore them (400 announced; earlier 3.x keep defaults); GPT-6 Astra / 6.1 Sol / 6.2 Astra / 6.2 Sol don't accept them and the other GPT-6.x tiers only at effort `none`. Only GPT-5.6 still tunes freely. Don't write "use temperature 0.3" in any cross-vendor body, and don't build a prompt whose variety depends on the knob — steer it through wording ("propose N directions, then implement the chosen one").
 
 **6a. Don't set a global length disposition.**
 
@@ -315,10 +315,10 @@ Strictest-constraint-wins across all current frontier vendors. **Cite the strict
 | Self-verification | **explicit "review for coverage" instruction present — unless the Opus 5 lineage or Tencent Hy4 (vendor-named over-verification) is in scope; then state verification as part of the task** | Qwen (load-bearing) vs Opus 5 / Hy4 (strip) |
 | Reasoning depth | **API knob only, no prose CoT** | All frontier vendors (universal) |
 | Output format | **`json_schema` / `json_object` API + JSON demanded in prose** | DeepSeek (both required) |
-| Sampling params | **no mention in body, no behavior depending on them** | every Claude (400 at any value, API `2026-10-21`) + Gemini (ignored on Gemini 4 / 3.6+) + GPT-6 Astra / 6.1 Sol (unsupported; other 6.x only at `none`) + Kimi (fixed on hosted API) |
+| Sampling params | **no mention in body, no behavior depending on them** | every Claude (400 at any value, API `2026-10-21`) + Gemini (ignored on Gemini 4 / 3.6+) + GPT-6 Astra / 6.1 Sol / 6.2 Astra / 6.2 Sol (unsupported; other 6.x only at `none`) + Kimi (fixed on hosted API) |
 | Response length | **stated per deliverable ("at most 5 bullets"), never as a global disposition** | GPT-5.6 / Gemini 3.6 Flash / DeepSeek V4.1-Flash-1017 (already terse) vs Opus 5 (runs long, won't calibrate) — the two directions cancel |
 | Instruction repetition | **each rule stated once** | GPT-5.6 (measured token/score cost) |
-| Reasoning off-switch | **never write "answer without reasoning"** | Kimi K2.7-Code / K3 / K3.1 Pro, GLM-5.3 (all variants), Grok 4.5+, Claude Opus 5.5, Mistral Large 4, hosted Muse Wonder / Spark and Muse Spark Open, MiniMax M3.1-Flash, StepFun Step 5, Qwen3.8-Max open weights (`Qwen3.8-2.4T-A95B`) — thinking forced on / cannot be disabled; Opus 5 and Sonnet 5.5 `between_tools` (increases tag leakage) |
+| Reasoning off-switch | **never write "answer without reasoning"** | Kimi K2.7-Code / K3 / K3.1 Pro, GLM-5.3 (all variants), GLM-5.4 on the Coding Plan (`disabled` → `low`, still thinks), Grok 4.5+, Claude Opus 5.5, Mistral Large 4, hosted Muse Wonder / Spark and Muse Spark Open, MiniMax M3.1-Flash, StepFun Step 5, Qwen3.8-Max open weights (`Qwen3.8-2.4T-A95B`) — thinking forced on / cannot be disabled; Opus 5 and Sonnet 5.5 `between_tools` (increases tag leakage) |
 | Aggressive emphasis | **safety invariants only** | every current Claude (overtriggers) |
 | Negative constraints | **at end of file, positive-scoped phrasing preferred** | Gemini (drops early; over-indexes on blanket negatives) |
 | XML + Markdown | **markdown skeleton, XML inline only** | Gemini (strict) |

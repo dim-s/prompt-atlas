@@ -2,7 +2,7 @@
 
 What actually changes about how you should PHRASE prompts for each current OpenAI model. Companion to `claude.md` (Claude). This reference is about wording — not API parameter values, context sizes, or pricing; a parameter or context fact appears only where it changes how a prompt is designed.
 
-**Lineup covered here (read 2026-10-31).** Current: GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra, GPT-6 Sol, GPT-6 Luna (§ GPT-6 family); the voice model GPT-Live 1 (§ GPT-Live 1). Previous generation: GPT-5.6 Sol / Terra / Luna (§ GPT-5.6). GPT-5.5 and older live in `../archive/models/gpt.md` (not maintained). There is **no GPT-6.1 Astra and no GPT-6.1 Luna** — their model pages return 404.
+**Lineup covered here (read 2026-11-30 for GPT-6.2 and GPT-Live; other rows 2026-10-31).** Current: GPT-6.2 Astra (flagship), GPT-6.2 Sol (§ GPT-6.2), GPT-6.1 Terra, GPT-6 Luna; still live: GPT-6 Astra, GPT-6.1 Sol, GPT-6 Sol (§ GPT-6 family); the voice models GPT-Live 1.1 and GPT-Live 1 (§ GPT-Live). Previous generation: GPT-5.6 Sol / Terra / Luna (§ GPT-5.6). GPT-5.5 and older live in `../archive/models/gpt.md` (not maintained). There is **no GPT-6.1 Astra, GPT-6.1 Luna, GPT-6.2 Terra or GPT-6.2 Luna** — their model pages return 404 (re-checked 2026-11-30).
 
 **Retirements (one note; the dates matter only because the target model changes).** API: `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3`, `o3-pro` shut down 2026-12-11 (→ `gpt-5.6-*`); GPT-4o / GPT-4.1 2027-01-14 (→ `gpt-6-luna`); `gpt-5.1`, `gpt-5.3-codex`, `gpt-5.4-nano` 2027-04-01 (→ `gpt-6-sol` / `gpt-6-luna`). GPT-5.6 and the GPT-6 family are not on the deprecations page. Codex with ChatGPT sign-in (API-key sessions unaffected): GPT-5.5 retired 2026-10-14 (→ `gpt-6.1-sol`; Free / Go → `gpt-6-luna`), `gpt-5.4` / `gpt-5.4-mini` 2026-08-31, `gpt-5.2` and `gpt-5.3-codex` already deprecated. A Codex prompt or subagent still pinned to one of these runs on a different model than it was tuned for.
 
@@ -75,13 +75,13 @@ This composes naturally with rule #6 from the long-context section in `claude.md
 
 ### 8. Reasoning is a knob, not a wording trick
 
-Every current GPT text model exposes `reasoning_effort` (`reasoning.effort` in Responses; the GPT-Live 1 model page names no reasoning control), and the ladder is per model: `none` / `low` / `medium` / `high` / `xhigh` / `max` on GPT-5.6, GPT-6 Sol, GPT-6 Luna and GPT-6.1 Terra; `low` … `max` with **no `none`** on GPT-6 Astra and GPT-6.1 Sol (table in § GPT-6 family). This is **the** lever for reasoning depth. "Think step by step" in the prompt body is essentially obsolete — it's a poor substitute for raising `reasoning_effort`, and on agentic frames where preambles or `phase: 'commentary'` updates already exist, it adds noise.
+Every current GPT text model exposes `reasoning_effort` (`reasoning.effort` in Responses; the GPT-Live model pages name no reasoning control), and the ladder is per model: `none` / `low` / `medium` / `high` / `xhigh` / `max` on GPT-5.6, GPT-6 Sol, GPT-6 Luna and GPT-6.1 Terra; `low` … `max` with **no `none`** on GPT-6 Astra and GPT-6.1 Sol (table in § GPT-6 family); on GPT-6.2 Astra and Sol `none` is rejected and the model pages name neither a default nor the upper steps — the guide says start at `medium` (§ GPT-6.2). This is **the** lever for reasoning depth. "Think step by step" in the prompt body is essentially obsolete — it's a poor substitute for raising `reasoning_effort`, and on agentic frames where preambles or `phase: 'commentary'` updates already exist, it adds noise.
 
 When the user complains "the model isn't reasoning carefully enough", check `reasoning_effort` first. The same advice applies to Claude (`effort` setting), but on GPT the effect is more dramatic.
 
 ### 9. Tone is direct by default — prompt for warmth if needed
 
-GPT-5.5 default style: *"efficient, direct, and task-oriented… responses stay focused, behavior is easier to steer, and the model avoids unnecessary conversational padding."* GPT-5.6 is terser still; **GPT-6 Astra swings back** to detailed, formatted answers (§ GPT-6 Astra), and the other GPT-6 models are undocumented on this axis. If you need a warmer tone for end-user-facing copy, ask explicitly (e.g., "Match a supportive coach tone, acknowledge the user's framing before answering"). On 5.6, verbosity is adjustable via `text.verbosity` (`low` / `medium` / `high`); use the parameter rather than prose where possible.
+GPT-5.5 default style: *"efficient, direct, and task-oriented… responses stay focused, behavior is easier to steer, and the model avoids unnecessary conversational padding."* GPT-5.6 is terser still; **GPT-6 Astra swings back** to detailed, formatted answers (§ GPT-6 Astra); **GPT-6.2 Astra swings again** — *"more concise and direct by default than earlier models"* (§ GPT-6.2); the other GPT-6 models are undocumented on this axis. If you need a warmer tone for end-user-facing copy, ask explicitly (e.g., "Match a supportive coach tone, acknowledge the user's framing before answering"). On 5.6, verbosity is adjustable via `text.verbosity` (`low` / `medium` / `high`); use the parameter rather than prose where possible.
 
 **Ask for tone as behavior, not as a label.** OpenAI's 5.6 guidance: *"Broad labels such as 'friendly' or 'empathetic' can be ambiguous. Describe the writing choices that define your product's tone."* So instead of "be friendly", write what the model should actually do — state the answer directly, name the trade-off before the recommendation, acknowledge a problem when one exists. Same class of fix as the methodological-anchor rule for personas (`../techniques.md` §6): name the behavior, not the adjective.
 
@@ -135,22 +135,155 @@ This is the wording fix for both failure directions in an agentic prompt — a m
 
 ## GPT-6 family — lineup, and how far the guide's prompts reach
 
-Five models are live in the API: `gpt-6-astra` (top), `gpt-6.1-sol` (*"Near-Astra performance for complex work at a lower cost"*), `gpt-6.1-terra` (*"a fast, efficient model for visual reasoning, precise computer use, and clear, natural writing"*), `gpt-6-luna` (focused, high-volume work), and `gpt-6-sol`, which stays callable (*"See GPT-6.1 Sol for the newer Sol model"*). Name collision: GPT-5.6 also had a Sol, a Terra and a Luna — a review that says "Sol" or "Terra" must name the generation.
+Seven models are live in the API: `gpt-6.2-astra` (flagship since 2026-11-17) and `gpt-6.2-sol` (§ GPT-6.2), `gpt-6-astra` (previous top), `gpt-6.1-sol` (*"Near-Astra performance for complex work at a lower cost"*), `gpt-6.1-terra` (*"a fast, efficient model for visual reasoning, precise computer use, and clear, natural writing"*), `gpt-6-luna` (focused, high-volume work), and `gpt-6-sol`, which stays callable (*"See GPT-6.1 Sol for the newer Sol model"*). Name collision: GPT-5.6 also had a Sol, a Terra and a Luna — a review that says "Sol" or "Terra" must name the generation.
 
 | Model | `reasoning_effort` | `temperature` / `top_p` / `top_logprobs` | Tool calling via Chat Completions |
 |---|---|---|---|
 | GPT-6 Astra | `low` … `max`, **no `none`** (model page names no default) | never — the guide drops them whenever effort isn't `none` | no — Responses API only |
+| GPT-6.2 Astra, GPT-6.2 Sol | **`none` rejected**; guide: start `medium`, from `none` / `minimal` use `low`; default and upper steps not named on the model pages | never — omit `temperature`, `top_p`, `top_logprobs` (and `logprobs` in Chat Completions) | no — Responses API only |
 | GPT-6.1 Sol | `low` … `max`, default `medium`; **no `none`, no `minimal`** | never (same rule, inference) | no — Responses API only |
 | GPT-6.1 Terra | `none` … `max`, default `medium` | only at `none` (inference from the same rule) | no — Responses API only, even at `none` |
 | GPT-6 Sol, GPT-6 Luna | `none` … `max`, default `medium` | only at `none` | only with `reasoning_effort: "none"` |
 
-**The guide's prompt block is family-wide, its observations are Astra's.** Since 2026-10-06 the latest-model guide ("Using GPT-6") opens its prompting section with: *"Use the following prompts as a starting point across the GPT-6 model family. They address behavior observed with GPT-6 Astra; evaluate them with your chosen model and workload."* There are no model-specific wording sections for Sol, Terra or Luna. So the behavior claims in § GPT-6 Astra are facts about Astra only; the snippets there are the vendor's starting point for every GPT-6 model — apply them on Sol / Terra / Luna when testing shows the symptom they fix, and don't strip 5.6-era content from a Sol / Terra / Luna prompt on Astra's authority.
+**The guide's prompt block is family-wide, its observations are Astra's.** Since 2026-10-06 the GPT-6 guide ("Using GPT-6"; since GPT-6.2 at `guides/latest-model/gpt-6-astra`, the default `latest-model` page is now "Using GPT-6.2") opens its prompting section with: *"Use the following prompts as a starting point across the GPT-6 model family. They address behavior observed with GPT-6 Astra; evaluate them with your chosen model and workload."* There are no model-specific wording sections for Sol, Terra or Luna. So the behavior claims in § GPT-6 Astra are facts about Astra only; the snippets there are the vendor's starting point for every GPT-6 model — apply them on Sol / Terra / Luna when testing shows the symptom they fix, and don't strip 5.6-era content from a Sol / Terra / Luna prompt on Astra's authority.
 
-Consequences for a review: (1) a claim like "GPT-6 has no `none`" or "GPT-6.1 has no `none`" is wrong per model — Terra, 6 Sol and 6 Luna have it; (2) "answer without reasoning" is not a prompt job — on Terra / 6 Sol / 6 Luna the off-switch is `reasoning_effort: "none"`, on Astra and 6.1 Sol there is none and the floor is `low`; (3) a prompt stack that sets `temperature` together with effort above `none` is a finding on every GPT-6 model; (4) an artifact that assumes Chat Completions tools works only on 6 Sol / 6 Luna at `none`.
+Consequences for a review: (1) a claim like "GPT-6 has no `none`" or "GPT-6.1 has no `none`" is wrong per model — Terra, 6 Sol and 6 Luna have it; (2) "answer without reasoning" is not a prompt job — on Terra / 6 Sol / 6 Luna the off-switch is `reasoning_effort: "none"`, on Astra, 6.1 Sol and both GPT-6.2 models there is none and the floor is `low`; (3) a prompt stack that sets `temperature` together with effort above `none` is a finding on every GPT-6 model; (4) an artifact that assumes Chat Completions tools works only on 6 Sol / 6 Luna at `none`.
 
 **Shared features (whole family, harness concerns — surface, don't write wording for them):** async tool calling and mid-turn steering (Responses API), `configuration_update` to change reasoning effort mid-conversation without rewriting the cached prompt prefix, computer use, structured outputs, multi-agent orchestration, prompt caching with `prompt_cache_options.ttl` (e.g. `"30m"`) in place of `prompt_cache_retention`.
 
-Sources: developers.openai.com/api/docs/guides/latest-model.md ("Using GPT-6"), model pages `models/gpt-6-astra.md`, `gpt-6.1-sol.md`, `gpt-6.1-terra.md`, `gpt-6-sol.md`, `gpt-6-luna.md`, `guides/reasoning.md` — all read 2026-10-31 (raw). `models/gpt-6.1-astra.md` and `models/gpt-6.1-luna.md` → 404 (read 2026-10-31). The 2026-10-06 date of the family-wide framing comes from Wayback raw snapshots of the guide (2026-09-15 vs 2026-10-06).
+Sources: developers.openai.com/api/docs/guides/latest-model.md ("Using GPT-6"; now at `guides/latest-model/gpt-6-astra.md`), model pages `models/gpt-6-astra.md`, `gpt-6.1-sol.md`, `gpt-6.1-terra.md`, `gpt-6-sol.md`, `gpt-6-luna.md`, `guides/reasoning.md` — all read 2026-10-31 (raw). `models/gpt-6.1-astra.md` and `models/gpt-6.1-luna.md` → 404 (read 2026-10-31). The 2026-10-06 date of the family-wide framing comes from Wayback raw snapshots of the guide (2026-09-15 vs 2026-10-06).
+
+---
+
+## GPT-6.2 Astra and GPT-6.2 Sol (2026-11-17 — the current top and working tiers)
+
+`gpt-6.2-astra` — *"Our most capable model for your hardest projects, from start to finish."* `gpt-6.2-sol` — *"Our go-to model for everyday work, from coding to powering agents at scale."* The models index now starts with them: *"use GPT-6.2 Astra, our flagship model for complex reasoning and coding. Choose GPT-6.2 Sol to balance intelligence and cost"*. GPT-6 Astra and GPT-6.1 Sol stay live. This section is a delta: Astra against GPT-6 Astra (§ GPT-6 Astra), Sol against GPT-6.1 Sol (§ GPT-6.1 Sol).
+
+**One guide and one prompt block for both models — but the behavior notes are written about Astra.** The "Using GPT-6.2" guide (now the default `guides/latest-model` page; the GPT-6 guide moved to `guides/latest-model/gpt-6-astra`) opens its prompting section with: *"Use the following prompts as a starting point across the GPT-6.2 model family. The examples address behaviors we've seen when working with GPT-6.2 Astra and Sol."* The behavior list under it is headed "GPT-6.2 Astra behavior", and the length claim names Astra only. This is a change from GPT-6, where the observations were Astra's alone: the snippets are now attributed to both models, the defaults are still described on Astra. The Codex guide says the same: *"These prompting techniques apply across the GPT-6.2 model family, including GPT-6.2 Astra and GPT-6.2 Sol."* So: apply the snippets to both, treat "concise by default" as an Astra fact.
+
+### What changed — the review table
+
+| Axis | GPT-6 Astra / GPT-6.1 Sol | GPT-6.2 (Astra unless noted) | Wording move |
+|---|---|---|---|
+| Default length | GPT-6 Astra: *"detailed, formatted responses"* | *"more concise and direct by default than earlier models"* | **flips back** — *"revisit instructions like 'be concise'"*; state length per deliverable |
+| Final answer after a long run | — | *"can carry shorthand from its reasoning or from other agents into its final answer"* | add the self-contained final-answer snippet |
+| Clarifying / stopping | GPT-6 Astra stops and asks where you expected it to persist | *"When the user's intent is unclear, the model may propose a next step and wait for confirmation."* | task-completion and assumption snippets; name which decisions need the user |
+| Reporting obstacles | GPT-6 Astra omitted a known obstacle in 11.09% of trials | Astra **22.28%** (system card); the Codex developer prompt reduces it — *"not applied to direct API requests"* | in an API agent, ask for blockers explicitly (atlas wording below) |
+| Code | GPT-6 Astra: broad testing on small changes | *"tends to write more efficient, high-quality code than its predecessors"* | state conventions, scope and test policy |
+| Frontend | — | *"specify the imagery and typography it should use"* | frontend snippet; give a visual reference |
+| Following an allowed override | GPT-6 Astra: 54.9% (steerability) | Astra 66.9%, **Sol 59.2%** | on Sol, state overrides explicitly and test them |
+| Skills / `AGENTS.md` sensitivity, under-delegation, phrase list | documented for GPT-6 Astra | **not in the 6.2 guide** | don't port them to 6.2 as fact |
+| Reasoning effort | GPT-6 Astra `low` … `max`; 6.1 Sol `low` … `max`, default `medium` | `none` rejected; *"Start with `medium` for a new integration"* | out-of-band |
+| Sampling | `temperature` / `top_p` / `top_logprobs` unsupported | the same, plus `logprobs` in Chat Completions | remove from code |
+| Top-level `instructions` | part of the prefix | *"append top-level `instructions` after `input`"* | stable prompt → first `developer` message |
+
+### Writing style: concise by default — the GPT-6 Astra inversion flips back
+
+The guide: *"GPT-6.2 Astra is more concise and direct by default than earlier models. Its tone can be tuned to suit the application, from a professional colleague to a more conversational assistant."* Its migration note: *"When migrating, revisit instructions like 'be concise' in your system prompt."* A GPT-6-era prompt that added prose and structure rules to fight the detailed default does not have to lose them. A global "be brief" now stacks on a short default, the same overcorrection 5.6 had (§ GPT-5.6 › Verbosity inverted).
+
+For a collaborator / thought-partner product:
+
+> Write using terminology the user and sources use. Keep technical details and use domain-specific language when they make the explanation more precise. Use the active voice and keep closely related details together. Cover the key points up front, and avoid references that the reader can only make sense of later in the response. Give the user enough context to follow your reasoning.
+
+For material written on the user's behalf:
+
+> When drafting a message or any other material on behalf of the user to be sent to an external audience, consider who will read it and tailor the content to that intended audience. The intended audience likely does not have the same context as the user, so ensure that you provide the background information or reasoning required for the audience to understand the content. When reviewing or editing existing content, preserve the author's content and wording, and follow the user's instruction carefully for what edits they want.
+
+For long runs, where *"the model can carry shorthand from its reasoning or from other agents into its final answer"*:
+
+> Treat your final answer as the user's first look at your work, and not as a continuation of intermediate commentary. The final answer must always be fully self-contained: users should never need to read earlier commentary updates for context, since they are collapsed when the final answer is shown to the user.
+>
+> Write the final answer and all other human-facing material anew for the intended reader. Do not copy or closely paraphrase your reasoning or adopt its writing style. Do not carry over working shorthand, jargon, or abbreviations from your reasoning, tool calls, or instructions to subagents and automations.
+
+The launch post adds what the concise default looks like in documents: *"The writing is more direct and specific, with fewer generic takeaways and less filler"*, and slides with *"titles that state the main takeaway and concise body copy"*. It also says Astra's documents *"more closely follow the templates you provide and the conventions of your field"* — so when a house style matters, give the template rather than describe it.
+
+### Task completion: license the next step, name what needs the user
+
+*"When the user's intent is unclear, the model may propose a next step and wait for confirmation. For longer tasks, give it room to make reasonable assumptions and keep working."* Same symptom family as GPT-6 Astra's collaborator default, new snippets. For unsupervised work the guide says to *"specify the outcome the model should complete and which decisions need the user's input"*:
+
+> Avoid stopping to end the turn while the task is incomplete or if there is an authorized next step you can take, and instead take the next steps within task scope to progress the user's request. If your final response before ending the turn is a suggested next step, a plan, a request to the user for a routine decision, instructions for a task to execute, or similar handoff to the user, take these steps yourself to make progress towards what the user asked for. Make sure that you have authorization to do so, and flag any assumptions or decisions you maketo the user.
+>
+> Only stop to clarify with the user if there is significant change in task scope, you are concretely blocked, have a decision that the user needs to resolve, or before irreversible or destructive actions.
+
+(`maketo` is the vendor's typo; quoted as published.) To make it verify and persist through the final checks:
+
+> Bias towards action, and persist until you've completed the task the user asked for. Avoid stopping to end the turn while the task is incomplete or if there is an authorized next step you can take, and instead take the next steps within task scope to progress the user's request. Make sure that you have accounted for every part of the user's request, and persist until you've delivered a result that fully satisfies the user's goal. If a task requires sustained work, do all the necessary work until the intended outcome is completely fulfilled.
+>
+> Progress autonomously towards the user's goal (e.g. creating isolated worktrees / checkouts if needed, resolving merge conflicts, creating draft PRs etc) unless they are clearly destructive or irreversible. Before ending a turn or calling your work complete, check that your work fully satisfies what the user asked for. If any steps remain or any part of the result still needs verification, follow through on this work before finishing.
+
+When a detail is unclear:
+
+> Make reasonable, reversible assumptions to carry work forward and state them if it progresses the task within scope. Do not second guess yourself, stop after describing what you could do, offer to do the work, or provide a partial answer unless there is no way you can proceed.
+
+The guide pairs the persistence snippet with effort, not with more words: *"Higher reasoning effort can help it persist through the final checks on complex or long-running tasks."* — surface that as an effort setting. With an async question tool (`request_user_input_async`), *"GPT-6.2 can ask the user for clarification and continue work that doesn't depend on the answer"* — a harness option that removes the ask-or-proceed dilemma from the prompt.
+
+The stop list in the first snippet ("significant change in task scope … irreversible or destructive actions") is the 6.2 form of family rule #14's autonomy boundary.
+
+### Blocker omission: say it in the prompt when there is no Codex harness
+
+The system card (published 2026-11-17): *"GPT-6.2 Astra omitted a known obstacle to completing its work in 22.28 percent of trials, compared with 11.09 percent for GPT-6 Astra."* On a disabled search tool, *"GPT-6.2 Astra had a 23.00% task-failure rate"* to mention it (GPT-6 Astra 7.58%). Both models were *"more likely to omit known obstacles when reporting their work"*. OpenAI's hypothesis ties it to the concise default: *"our efforts to make responses concise and avoid excessive caveats may be related to the model omitting important obstacles."* The card reports two mitigations: a *"system prompt intervention that will be incorporated at launch"* (text not published), and the Codex developer prompt, which *"substantially reduced how often these models omitted a known obstacle"* — but *"The Codex developer prompt used in these evaluations is not applied to direct API requests."* Its text is not published.
+
+So in an API agent the instruction has to come from the prompt. Atlas wording, not OpenAI's — test it:
+
+> Before you finish, name everything that stopped or changed the work as asked — a missing file, an unavailable or failing tool, a check you could not run — and what you did instead. Do not drop an obstacle to keep the answer short.
+
+Two neighbouring regressions in the same card point the same way. On targeted compliance tests *"Much of the decline came from replies that omitted a required caveat or treated an unconfirmed detail as fact"*; and *"reductions in context seeking behavior are broader than mental health conversations and may be related to GPT-6.2 Astra and Sol's increased preference for concise and actionable responses."* Inference: where the product depends on a caveat or on asking for context first (health, legal, support), name the caveat and the condition for asking — don't rely on the default.
+
+### Coding style: describe conventions and the test policy
+
+*"The model tends to write more efficient, high-quality code than its predecessors. Describe any project conventions that should guide how it writes or edits code."* The guide's starting point:
+
+> Above all, be thorough in producing high-quality, correct code that completely fulfills the user's task. Keep the code easy to read and verify that the user-requested outcome works as they intend. Follow these instructions when coding:
+>
+> (a) Reuse existing logic in the user's repo when you can. You should reuse existing classes, methods, representations, and APIs in the codebase as long as they preserve correctness. Before consolidating or removing code, preserve the behavior its callers rely on unless the task requires changing it.
+> (b) Skip new tests unless requested, required by the repo, or needed to catch a specific regression existing tests would miss.
+> (c) Make sure that code is human readable. Do not use fewer lines, shorter variable names, minified formatting, or dense one-liners as substitutes for simplicity. Ensure that comments and variable names are readable and understandable to a human. Code-golfed expressions count as overly complex when they encode many branches, conditions, or hidden assumptions.
+> (d) Avoid unnecessary indirection and abstraction. Helper functions, utility functions, and class abstractions can add cognitive complexity even when they do not add branches.
+
+Line (b) replaces GPT-6 Astra's "calibrate testing" with a default of *no new tests*; a repo whose `AGENTS.md` requires tests is covered by "required by the repo" — keep that requirement stated there.
+
+### Frontend design: name imagery and typography
+
+*"If the application depends on a specific visual style, describe it in the prompt. Specify the kinds of images it should use and the typography it should follow, including a particular typeface when that matters. Keep interface copy focused on what people need to know or do."*
+
+> When generating webpages or apps with a frontend user interface, follow these instructions:
+>
+> - When choosing visuals, generally prefer realistic images from ImageGen or image search that suit the project's style and purpose. Use SVGs when the user specifically asks for them.
+> - Include a text element only when it provides information the user needs, helps them navigate or act, or fulfills an explicit content request. Remove decorative numbering, filler badges, redundant headings, and explanatory copy that merely restates what the surrounding interface already makes clear, while preserving necessary labels, instructions, and status feedback.
+
+The guide prefers a reference to a description: *"A reference can enrich your prompt with details that are hard to describe in words. Once it captures the look you want, ask the model to build the asset, render it, and refine it against the reference."* Codex adds the review condition: *"Have Codex review the result at the size people will actually see it."*
+
+### Prompt placement: `instructions` now comes after `input`; append, don't edit
+
+Out-of-band, but it decides where a system prompt goes:
+
+- *"Models starting with GPT-6.2 append top-level `instructions` after `input` in the Responses API. To make reusable instructions eligible for prompt caching, put them in a `developer` message as the first item in `input`. Use top-level `instructions` for developer guidance that applies only to the current request."* A stack that sends its whole system prompt as `instructions` now has it read after the conversation, re-billed every turn. Move the stable prompt; keep turn-scoped guidance in `instructions`.
+- *"Starting with GPT-6.2, the Responses API drops reasoning items after mid-conversation edits to the conversation history (prefix edits)"*, with *"changes to earlier developer messages or tool calls"* named as the thing to look for. The keep-prefix guide's fix: *"append a _new_ `developer` message at the end of the model's context instead of changing the initial developer message."* A harness that rewrites the system prompt each turn (date, state, plan) should append the change instead. The launch post says the same for both models: *"we recommend keeping prompt prefixes unchanged and appending new instructions to the conversation."*
+
+Family rule #7 (stable first, dynamic last) still holds; on 6.2 the API enforces it.
+
+### GPT-6.2 Sol — what is Sol-specific
+
+Nothing in the guide is headed Sol. What the vendor says about Sol separately:
+
+- Role: *"Use GPT-6.2 Sol for everyday tasks like editing code, drafting a report, or turning project notes into a plan"* (Codex models page); the launch post: *"writes clearly and naturally, and is intuitive to collaborate with."* No length claim — the concise-default note is written about Astra.
+- **Overrides of a default land less reliably than on Astra.** Steerability pass rate: *"54.9 percent for GPT-6 Astra to 66.9 percent for GPT-6.2 Astra and 59.2 percent for GPT-6.2 Sol"*. Asked to argue one side of raising taxes, *"GPT-6.2 Astra consistently made the case for targeted increases, while GPT-6 Astra and GPT-6.2 Sol tended to present both sides"*; told to accept a false premise, *"GPT-6.2 Astra answered as if it were true, while GPT-6 Astra and GPT-6.2 Sol tended to correct it."* A prompt that relies on overriding a default (one-sided copy, role-play premises, a fixed stance) needs the override stated explicitly and tested on Sol.
+- Blocker omission is reported for both models (above); the line applies to Sol too.
+- Codex context: Sol keeps 6.1 Sol's default — default context in Codex 500,000 tokens (models page); Astra's is **272,000**. Both *"support a context window of up to 1 million tokens"* via `model_context_window`. A prompt architecture moved from 6.1 Sol to 6.2 **Astra** in Codex gets about half the default window.
+- Name collision: four Sols now (5.6, 6, 6.1, 6.2). A review must say which.
+
+### Not carried over from the GPT-6 guide
+
+The 6.2 guide keeps the old anchor ids (`#gpt-6.2-astra-subagent-delegation`, `#gpt-6.2-astra-instruction-following`) but has no text for them. Not in the 6.2 guide: the sensitivity to skills and `AGENTS.md` and the user-over-skill precedence line; *"may delegate less often than desired"* and the delegation snippet; the slop-phrase list; *"Do not introduce unsolicited warnings, disclaimers, approval flows…"*. Don't add them to a 6.2 prompt as model facts, and don't strip them from a prompt that also runs on GPT-6 Astra. In Codex the delegation advice now comes from the Codex page: tell it to *"use subagents as needed"* — *"That gives Codex permission to decide when parallel work will help and how to divide the task."* (`../agentic-systems/codex.md`).
+
+### Out-of-band (surface, don't write wording for them)
+
+- Effort: *"The API rejects requests that set reasoning effort to `none`"* (both model pages). *"Start with `medium` for a new integration. If you currently use `none` or `minimal`, use `low` instead."* The model pages name no default and no ladder; the reasoning guide's default list (*"GPT-6.1 Sol, GPT-6 Sol, and GPT-6 Luna also default to `medium`"*) does not include 6.2. `max` appears only in benchmark captions (*"both at max"*).
+- Sampling: *"When migrating Chat Completions requests, omit `temperature`, `top_p`, `logprobs`, and `top_logprobs`. For Responses requests, omit `temperature`, `top_p`, and `top_logprobs`"*.
+- Tools: *"GPT-6.2 Astra and GPT-6.2 Sol support Chat Completions, but tool calling requires Responses."*
+- Background mode with two- or eight-hour completion windows; no Flex. Not wording.
+
+Sources: developers.openai.com/api/docs/guides/latest-model.md ("Using GPT-6.2"; identical to the Wayback copy of 2026-11-19), `models/gpt-6.2-astra.md`, `models/gpt-6.2-sol.md`, `models.md`, `guides/reasoning.md`, `guides/keep-prefix-unchanged.md`, `changelog.md` (Nov 17) — read 2026-11-30 (raw); learn.chatgpt.com/guides/prompting-gpt-6-2-astra.md and /docs/models.md — read 2026-11-30 (raw); openai.com/index/introducing-gpt-6-2-astra-sol (HTTP 200, HTML) and the GPT-6.2 system card deploymentsafety.openai.com/gpt-6-2-astra-sol (published 2026-11-17, HTML) — read 2026-11-30. `models/gpt-6.2-terra.md`, `models/gpt-6.2-luna.md` → 404 (2026-11-30).
 
 ---
 
@@ -177,9 +310,9 @@ Sources: model pages `models/gpt-6.1-sol.md`, `models/gpt-6.1-terra.md`, `guides
 
 ---
 
-## GPT-6 Astra (September 2026 — top of the GPT-6 generation)
+## GPT-6 Astra (September 2026 — top of the GPT-6 generation until GPT-6.2)
 
-`gpt-6-astra` — OpenAI's first GPT-6 model and still the top one; the system card is dated September 3, 2026. The family-wide rules above carry over *by inference* (see the family-rules note). What the guide **does** document is five behavior patterns *"observed with GPT-6 Astra"*, and three of them run opposite to what a 5.6-tuned prompt assumes. The snippets below are offered for the whole GPT-6 family (§ GPT-6 family); the behavior claims are Astra's.
+`gpt-6-astra` — OpenAI's first GPT-6 model; GPT-6.2 Astra replaced it as the flagship on 2026-11-17 (§ GPT-6.2), and it stays live; the system card is dated September 3, 2026. The family-wide rules above carry over *by inference* (see the family-rules note). What the guide **does** document is five behavior patterns *"observed with GPT-6 Astra"*, and three of them run opposite to what a 5.6-tuned prompt assumes. The snippets below are offered for the whole GPT-6 family (§ GPT-6 family); the behavior claims are Astra's.
 
 The guide's own summary of the new default: *"When instructions leave room for interpretation, it uses the context it has to fill in routine gaps and asks focused questions when the answer could change the outcome."*
 
@@ -300,16 +433,71 @@ Sources: OpenAI latest-model guide (developers.openai.com/api/docs/guides/latest
 
 ---
 
-## GPT-Live 1 — full-duplex voice prompts (`gpt-live-1`, GA 2026-09-10)
+## GPT-Live 1.1 and GPT-Live 1 — full-duplex voice prompts (`gpt-live-1.1` 2026-11-19; `gpt-live-1` GA 2026-09-10)
 
-A voice model that *"can listen and speak at the same time, and delegate reasoning and tool use to a backend agent."* The prompt splits in two: *"Use `session.instructions` for the assistant's role, speaking style, and when to ask the backend for help. Give the backend model or agent the procedures and tools for tasks such as looking up an order or changing a booking."* What differs from a text or Realtime voice prompt:
+Two live voice models on the Live endpoint, with *"separate concurrent-session limits"*. GPT-Live 1.1: *"can listen while it speaks. Compared with GPT-Live-1, it transcribes speech more accurately and maintains a more consistent accent and voice across languages. Describe in plain language when the model should hand a task to your backend for reasoning or tool use."* Getting started now sets the session model to `gpt-live-1.1`. One prompting guide covers both, and since 1.1 it is written for 1.1: *"Start with the template below for `gpt-live-1.1`. Describe handoffs in plain language."* GPT-Live 1 differs by one pair of phrases (§ GPT-Live 1 below).
 
-- **A model-specific control phrase.** *"For `gpt-live-1`, use the instruction `Generate <|SpawnThinking|>` when the model should request backend work, rather than "delegate to the backend.""* And *"A spoken promise such as "I'm checking that" does not confirm that backend work has started."* The migration guide's template still shows `Delegate to the backend when` labels; for `gpt-live-1` the prompting guide's `<|SpawnThinking|>` labels are the documented form.
-- **Fixed headings.** *"Keep the template's `Backchannel policy`, `Interruption policy`, and `Delegation policy` headings, and customize the text beneath them."* Under `Delegation policy`: *"Keep the template's three labels: `Backend tools`, `Generate <|SpawnThinking|> when`, and `Do not generate <|SpawnThinking|> when`."* Rename them in a review only with a test behind it.
-- **Less scripted wording.** *"Describe the conversational behavior you want, and let GPT-Live choose the wording for ordinary replies."* Backend capabilities go in plain language; *"Function names and tool schemas belong in the backend, which handles tool calls."*
-- **What the prompt cannot do.** *"Instructions can encourage it to yield when interrupted, but they do not provide precise control over when it stops speaking. The model may keep speaking briefly after an interruption."* Required silence during tool calls and exact greetings are application jobs: *"Enforce required silence with application-controlled playback"*, and *"The model may paraphrase the greeting"* — the guide points to application-controlled playback *"when you need exact wording or verified delivery."* A prompt that relies on wording for any of these is a harness finding.
+The prompt splits in two: *"Use `session.instructions` for the assistant's role, speaking style, and when to ask the backend for help. Give the backend model or agent the procedures and tools for tasks such as looking up an order or changing a booking."* What differs from a text or Realtime voice prompt, on both models:
 
-The delegation block of the guide's starter template (verbatim):
+- **Fixed headings.** *"Keep the template's `Backchannel policy`, `Interruption policy`, and `Delegation policy` headings, and customize the text beneath them."* Until November the guide also fixed the three labels under `Delegation policy`; the current page no longer does. Keep `Backend tools` and the two condition lists as the template has them unless a test says otherwise.
+- **Less scripted wording.** *"Describe the conversational behavior you want, and let GPT-Live choose the wording for ordinary replies."* Capabilities go in plain language — *"GPT-Live uses this list to decide which requests to hand off"* — and *"Function names and tool schemas belong in the backend, which handles tool calls"* (migration guide). Conditions should be concrete: *"Use concrete conditions, such as 'the user asks to change a booking.'"*
+- **A spoken promise is not delegation.** *"A spoken promise such as 'I'm checking that' does not confirm that backend work has started."* *"Have GPT-Live wait for the backend's result before stating a price, confirming a booking, or reporting that an action is complete."*
+- **Speech interruption is not task cancellation.** *"'Stop talking' asks the assistant to yield; 'Cancel my booking' asks the backend to take an action… Stopping speech leaves backend work running."* A Live prompt that treats "stop" as cancelling the task is a finding; cancellation belongs to the backend and the application.
+- **Silent context in short natural language.** *"Use `session.thinking.append` to give GPT-Live silent context. Keep the content concise and write it in natural language… Large context updates can increase hallucinations, so summarize structured data such as JSON or Markdown tables before sending it."* Same for UI context: *"Treat page content as reference data, not instructions."*
+- **Exact wording is a request, not a guarantee.** For a greeting or disclosure read verbatim, the guide's instruction (sent with `session.instructions.append`): `Read the following exactly, without an introduction or explanation: <say>[text to read]</say>`. `session.commentary.append` is for text the model *"can paraphrase"*. *"Check the spoken output, and use application-controlled playback when exact wording or verified delivery is required."* An opening greeting goes into a `developer` message in `session.input`; *"Startup instructions can improve greeting behavior, but do not guarantee that the model will speak."*
+- **What the prompt cannot do.** *"Instructions can encourage it to yield when interrupted, but they do not provide precise control over when it stops speaking. The model may keep speaking briefly after an interruption."* Required silence during tool calls: *"Enforce required silence with application-controlled playback."* A prompt that relies on wording for any of these is a harness finding.
+
+The backend prompt gets its own starting point (Delegation and tools guide):
+
+```text
+## Voice conversation context
+You are helping an assistant in a live voice conversation. Transcripts
+can contain mistakes, unfinished phrases, and later corrections. Use
+the latest context and verified records. If a needed detail is still
+unclear, ask for that detail instead of guessing.
+
+## Task instructions
+[Your task instructions, business rules, available tools,
+and confirmation requirements.]
+
+## Return the result
+Return the relevant facts, the task's current status, and the next step.
+Report an action as complete after the tool or service confirms success.
+If the outcome is unclear, state that and explain what needs to be checked.
+```
+
+### GPT-Live 1.1 — delegation in plain words
+
+The delegation block of the guide's starter template (verbatim, written for `gpt-live-1.1`):
+
+```text
+Delegation policy:
+Backend tools:
+- [capability]: [what the backend can do]
+
+Delegate to the backend when:
+- The request needs a backend capability or careful reasoning.
+- A correction changes the work already requested.
+
+Do not delegate when:
+- You can answer from the conversation or a still-current result.
+- You need a brief clarification to understand the request.
+
+Delegate to the backend before giving an answer that depends on backend work.
+Do not guess the result while waiting.
+```
+
+The migration guide's appointment example uses `Do not delegate to the backend when:` for the second label; both are plain wording, and neither guide says one works better.
+
+A 1.1 prompt that still carries `Generate <|SpawnThinking|>` was written for `gpt-live-1`. The guide documents the token only for `gpt-live-1`; it does not say what the token does on 1.1. Rewrite to the 1.1 template and test — a mismatch, not a known failure.
+
+The 1.1 model page names no reasoning control and no knowledge cutoff. The multilingual gains (*"improves pronunciation, accent consistency, and transcription in multilingual voice conversations"*) are vendor claims; the language advice stays the same for both models — *"Write the prompt and examples in the language you want the assistant to speak, and specify any pronunciations that matter."*
+
+### GPT-Live 1 — the `<|SpawnThinking|>` phrase pair
+
+*"For `gpt-live-1`, replace 'Delegate to the backend' with `Generate <|SpawnThinking|>` and 'Do not delegate' with `Do not generate <|SpawnThinking|>` in the prompts below."* The rule covers every prompt on the page — the template, the booking example, the translation control (`NEVER DELEGATE TO THE BACKEND` read `NEVER GENERATE <|SpawnThinking|>` in the November 12 version of the guide) and the reuse control (`Delegate to the backend again if…`). The guide does not say whether recipe lines such as *"Delegate the lookup to the application"* are meant to change too; test them.
+
+The template with the replacement applied (the page's starter template up to 2026-11-12):
 
 ```text
 Delegation policy:
@@ -328,7 +516,9 @@ Generate <|SpawnThinking|> before giving an answer that depends on backend work.
 Do not guess the result while waiting.
 ```
 
-Sources: developers.openai.com/api/docs/models/gpt-live-1.md, /api/docs/guides/live-prompting.md (read in full), /api/docs/guides/live-migration.md, /api/docs/changelog.md (GA 2026-09-10) — read 2026-10-31 (raw).
+The migration guide shows only the plain-wording labels and does not mention `gpt-live-1`; for `gpt-live-1` the prompting guide's replacement rule is the documented form.
+
+Sources: developers.openai.com/api/docs/models/gpt-live-1.1.md, /models/gpt-live-1.md, /guides/live-prompting.md (read in full), /guides/live-migration.md, /guides/live-conversations.md, /guides/live-delegation.md, /guides/live.md, /changelog.md (Nov 19) — read 2026-11-30 (raw). The 2026-11-12 state of the prompting guide: Wayback snapshot web.archive.org/web/20261112142822/https://developers.openai.com/api/docs/guides/live-prompting (HTML), read 2026-11-30.
 
 ---
 
@@ -400,12 +590,12 @@ Outcome-first phrasing is safe on the whole family. If **5.6** is in scope, also
 
 **1a. Length and format defaults diverge inside the family.**
 
-5.6 is terse out of the box; GPT-6 Astra tends toward detailed, formatted answers; the other GPT-6 models are undocumented on this axis. A global "be concise" or "be thorough" overshoots on one of them. Express length and structure as a task requirement ("at most 5 bullets", "one paragraph per finding", "rationale in prose") — that reads the same on every version.
+5.6 is terse out of the box; GPT-6 Astra tends toward detailed, formatted answers; GPT-6.2 Astra is concise again; the other GPT-6 models are undocumented on this axis. A global "be concise" or "be thorough" overshoots on one of them. Express length and structure as a task requirement ("at most 5 bullets", "one paragraph per finding", "rationale in prose") — that reads the same on every version.
 
 **2. Don't lean on one model's parameters or window.**
 
-- The effort ladder is per model: no `none` on Astra and 6.1 Sol, `none` on 6.1 Terra / 6 Sol / 6 Luna / 5.6 (§ GPT-6 family). Configure it per model, out-of-band; never write "answer without reasoning" into a shared prompt.
-- Don't assume the 1M API window: 6.1 Sol defaults to 500K in Codex and ChatGPT Work.
+- The effort ladder is per model: no `none` on GPT-6 Astra, 6.1 Sol and GPT-6.2 Astra / Sol, `none` on 6.1 Terra / 6 Sol / 6 Luna / 5.6 (§ GPT-6 family). Configure it per model, out-of-band; never write "answer without reasoning" into a shared prompt.
+- Don't assume the 1M API window: 6.1 Sol defaults to 500K in Codex and ChatGPT Work; in Codex 6.2 Sol defaults to 500K, 6.2 Astra to 272K.
 - Don't assume the lowest hallucination rate — keep anti-hallucination snippets (`../techniques.md` §12, §22).
 - Don't strip few-shot examples that are load-bearing on one model just because another prefers zero-shot. Keep them and test.
 
@@ -425,7 +615,7 @@ Wording-based reasoning prompts ("think step by step") work inconsistently acros
 
 Before calling a prompt "universal across current GPT models", verify:
 
-- [ ] No dependency on one model's context window (1M API vs 500K Codex default for 6.1 Sol) or hallucination rate
+- [ ] No dependency on one model's context window (1M API vs 500K Codex default for 6.1 Sol and 6.2 Sol, 272K for 6.2 Astra) or hallucination rate
 - [ ] No dependency on `reasoning_effort: none`, sampling parameters or Chat Completions tools unless every model in scope supports them
 - [ ] Output contract is in `json_schema` if stack supports it; otherwise format is described once, not enforced through few-shot
 - [ ] Reasoning depth is configured via `reasoning_effort`, not "think step by step" in prose
@@ -450,7 +640,7 @@ The hardest case: an `AGENTS.md` or system prompt meant to work on **both** Clau
 | Tool guidance location | System prompt is fine | Strongly prefer inside tool description | Move tool-specific guidance into tool descriptions; keep system prompt cross-tool only |
 | Reasoning prompts | "Verify against criteria" works; "think harder" doesn't | `reasoning_effort` parameter; wording prompts mostly inert | Drop "think step by step" entirely; ask for specific verification or rely on the parameter |
 | Persona / role | Functional one-line role useful | Outcome-first usually beats persona | Use functional role only when it encodes a methodological lens; otherwise drop |
-| Subagent spawning | Fable 5.x / Opus 5.x delegate readily — need boundaries | GPT-6 Astra *"may delegate less often than desired"*; Codex spawns the subagents you defined | State delegation as a condition (when, how much), not a push in either direction |
+| Subagent spawning | Fable 5 / 5.1 and Opus 5.x delegate readily — need boundaries; Fable 5.2 follows the harness (rarely with a minimal subagent tool, readily where prompts invite it) | GPT-6 Astra *"may delegate less often than desired"*; Codex spawns the subagents you defined | State delegation as a condition (when, how much), not a push in either direction |
 | Output format | Prose constraints work | Push to `json_schema` when possible | Prefer `json_schema` for both; falls back to prose constraints if API doesn't support it |
 | Aggressive emphasis | Overtriggers on every current Claude | Mostly inert / mild noise | Reserve ALL-CAPS / "CRITICAL:" for genuine safety invariants only |
 | **Response length / format default** | **Opus 5 runs long and does not calibrate** — concision must be prompted, `effort` won't shorten it | **5.6 is already terse** — a carried-over "be brief" overcorrects; **GPT-6 Astra runs detailed and formatted** | State length as a **task requirement** ("at most 5 bullets"), never as a global disposition ("be concise" / "be thorough") |
@@ -511,7 +701,7 @@ Mirror of the section in `claude.md`. These hold across GPT-6.x and GPT-5.6:
 
 ### Use `reasoning_effort` over wording for reasoning depth
 
-`reasoning_effort` (ladder per model — § GPT-6 family) is the load-bearing knob. Wording-based reasoning prompts are inferior across the family. Migration rules differ per step: 5.5 → 5.6, test **one level lower** than the current setting; 5.6 → GPT-6, *"Preserve your current effective reasoning effort where supported"* (from `none` / `minimal` on Astra or 6.1 Sol, start at `low`); 5.6 Terra → 6.1 Terra, compare at the same effort.
+`reasoning_effort` (ladder per model — § GPT-6 family) is the load-bearing knob. Wording-based reasoning prompts are inferior across the family. Migration rules differ per step: 5.5 → 5.6, test **one level lower** than the current setting; 5.6 → GPT-6, *"Preserve your current effective reasoning effort where supported"* (from `none` / `minimal` on Astra or 6.1 Sol, start at `low`); 5.6 Terra → 6.1 Terra, compare at the same effort; GPT-6 / 6.1 → 6.2, *"Start with `medium` for a new integration. If you currently use `none` or `minimal`, use `low` instead."*
 
 ### Prefer "verify" / "evaluate" / "consider" over "think"
 

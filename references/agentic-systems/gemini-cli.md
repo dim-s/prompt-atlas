@@ -228,7 +228,7 @@ Same as Codex's `codex exec` and Claude Code's `claude -p`:
 | Skills | ✅ (Agent Skills) | ✅ | ✅ |
 | Slash commands | ✅ | ✅ | ✅ |
 | Reasoning depth knob | `thinking_level` (low/medium/high on Carbon, Argon and 3.8 Flash; `xhigh` too on Neon / Hydrogen; `minimal` too on 3.6 Flash / 3.5 Flash-Lite) | `effort` (low…max on current Claude) | `model_reasoning_effort` (none/.../xhigh; GPT-6 Astra: low…max, no `none`) |
-| Temperature | **Ignored on Gemini 4 / 3.6+; defaults on earlier 3.x** | Rejected (400 on every Claude since API version `2026-10-21`) | Tunable on GPT-5.6; GPT-6 Astra / 6.1 Sol: unsupported (6.1 Terra / 6 Sol / 6 Luna: only at effort `none`) |
+| Temperature | **Ignored on Gemini 4 / 3.6+; defaults on earlier 3.x** | Rejected (400 on every Claude since API version `2026-10-21`) | Tunable on GPT-5.6; GPT-6 Astra / 6.1 Sol / 6.2 Astra / 6.2 Sol: unsupported (6.1 Terra / 6 Sol / 6 Luna: only at effort `none`) |
 | Persona / identity prompting | **+5% boost — keep** | Neutral / OK | Hurts on GPT — strip unless it is a methodological anchor (`gpt.md` rule #12) |
 | MCP support | ✅ | ✅ | ✅ |
 

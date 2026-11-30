@@ -1,6 +1,6 @@
 ---
 name: prompt-atlas
-description: Review and improve the WORDING of agent-facing or task-facing prompts. Covers frontier models — Claude (Fable 5.1, Opus / Sonnet / Haiku 5.5), GPT-6 / 6.1 and 5.6, Gemini 4 (Carbon / Neon / Hydrogen / Argon) and 3.x Flash, Kimi, GLM, frontier Qwen, DeepSeek, Grok, Mistral Large 4, Meta Muse (Spark / Wonder / Glimmer), Tencent Hunyuan, MiniMax / MiMo / StepFun — and small local 2-9B models (Gemma, small Qwen, Ministral, Phi, Llama, Granite, MiniCPM, LFM, Nemotron, RU tunes). Trigger when reviewing CLAUDE.md / AGENTS.md / GEMINI.md / SKILL.md / subagents / slash-commands / vendor overrides (AGENTS.deepseek.md etc.) / `suites/<name>/system*.md`. Russian — "проверь мой промпт", "улучши", "адаптируй под <модель>", "почему модель игнорирует / подменяет / не думает". English — "review my prompt", "tune for <model>", "why subagent isn't triggering", "Claude Code router prompt". Focuses on word choice, framing, structure, trigger heuristics — NOT on API params, SDK code, or file layout.
+description: Review and improve the WORDING of agent-facing or task-facing prompts. Covers frontier models — Claude (Fable 5.2, Opus / Sonnet / Haiku 5.5), GPT-6 / 6.1 / 6.2, GPT-Live and 5.6, Gemini 4 (Carbon / Neon / Hydrogen / Argon) and 3.x Flash, Kimi, GLM, frontier Qwen, DeepSeek, Grok, Mistral Large 4, Meta Muse (Spark / Wonder / Glimmer), Tencent Hunyuan, MiniMax / MiMo / StepFun — and small local 2-9B models (Gemma, small Qwen, Ministral, Phi, Llama, Granite, MiniCPM, LFM, Nemotron, RU tunes). Trigger when reviewing CLAUDE.md / AGENTS.md / GEMINI.md / SKILL.md / subagents / slash-commands / vendor overrides (AGENTS.deepseek.md etc.) / `suites/<name>/system*.md`. Russian — "проверь мой промпт", "улучши", "адаптируй под <модель>", "почему модель игнорирует / подменяет / не думает". English — "review my prompt", "tune for <model>", "why subagent isn't triggering", "Claude Code router prompt". Focuses on word choice, framing, structure, trigger heuristics — NOT on API params, SDK code, or file layout.
 agyDescription: "Review and improve the WORDING of agent- or task-facing prompts for frontier models (Claude, GPT, Gemini, Qwen, DeepSeek, others) and small local models. Use when reviewing CLAUDE.md/AGENTS.md/SKILL.md, subagents, slash commands — «проверь мой промпт», tune for <model>, why a subagent isn't triggering. Words, framing, structure, triggers — NOT API params, SDK code, layout."
 ---
 
@@ -146,7 +146,7 @@ Infer from signals; ask only if they conflict.
 | Google | `.gemini/`, `GEMINI.md`, Gemini CLI, `thinking_level`, `response_json_schema`, `google-genai`, AI Studio / Vertex, `gemini-4-*` / `gemini-3.x-*` ids, Antigravity |
 | Moonshot | Kimi, K3 / K3.1 / K2.x, `platform.kimi.ai` / `platform.moonshot.ai`, `preserve_thinking`, Agent Swarms, Kimi Code CLI |
 | Z.ai | GLM, Zhipu, `zai-org`, `api.z.ai`, `clear_thinking`, ox-alpha, routed through Claude Code Router / OpenCode / Cline |
-| Alibaba (frontier) | Qwen3.8-Max / Flash / Omni-Flash, QwenCloud, DashScope, Model Studio, `enable_thinking`, `preserve_thinking` |
+| Alibaba (frontier) | Qwen4-Max (`qwen4-max`), Qwen3.8-Max / Flash / Omni-Flash, QwenCloud, DashScope, Model Studio, `enable_thinking`, `preserve_thinking` |
 | DeepSeek | DeepSeek, V4 / V4.1, `deepseek-flash`, `deepseek-v4-pro`, `reasoning_content`, `thinking` toggle, `output_config.effort`, DeepSeek Harness. Pinned `deepseek-chat` / `deepseek-reasoner` / `deepseek-v4-flash*` ids are a **migration finding** (retired or re-routed), not a version signal |
 | xAI | Grok, `grok-4.x`, `x.ai`, Grok Skills, `guidelines` request parameter |
 | Mistral | Mistral Large 4 / Large / Medium / Small, Ministral 14B, La Plateforme, `mistral.ai`, `mistral-large-4` (Ministral 3 3B / 8B → Class 2) |
@@ -208,22 +208,22 @@ Before producing findings, scan the prompt for axes where the recommendation **f
 #### Across vendors — the notorious axes
 
 1. **Persona / "You are X"** — Gemini 3.x wants it (+5%, Google); GPT-5.x hurts (measured on 5.5; GPT-6 guide silent); Claude neutral; Kimi helps (Moonshot guide); GLM functional-only, no identity pinning; frontier Qwen OK; DeepSeek brief-only; Gemini 4, Mistral Large 4, Meta, Tencent, other-frontier `?`.
-2. **Sampling parameters in the design** — gone on every Claude (API version `2026-10-21`: 400 at any value); Gemini ignores them (400 announced); GPT-6 Astra / 6.1 Sol: unsupported, other GPT-6.x tiers only at effort `none` (`models/gpt.md`); Kimi K3.x and several open-weight cards fix sampling server-side. Treat sampling as unavailable for tone or variety — steer with wording; "propose N directions, then implement the chosen one" is the cross-vendor variety pattern.
+2. **Sampling parameters in the design** — gone on every Claude (API version `2026-10-21`: 400 at any value); Gemini ignores them (400 announced); GPT-6 Astra / 6.1 Sol / 6.2 Astra / 6.2 Sol: unsupported, other GPT-6.x tiers only at effort `none` (`models/gpt.md`); Kimi K3.x and several open-weight cards fix sampling server-side. Treat sampling as unavailable for tone or variety — steer with wording; "propose N directions, then implement the chosen one" is the cross-vendor variety pattern.
 3. **CoT scaffolding ("think step by step")** — hurts Gemini 3.x and GPT-5.x, tolerated on Claude, inert where depth is a parameter (Kimi, GLM, Qwen, DeepSeek, Grok, Mistral, Meta). Never the right lever on a current model.
 4. **Length instructions ("be brief" / "be thorough")** point in **opposite directions**: the Opus 5 lineage runs long and effort won't shorten it; GPT-5.6, Gemini 3.6 Flash and DeepSeek V4.1-Flash-1017 (vendor: "shorter outputs") are terser than what they replaced, so a carried-over "be brief" overcorrects; Gemini 3.8 Flash works harder by design. Safe cross-vendor form: state length as a requirement of the deliverable ("at most 5 bullets"), not as a disposition.
-5. **"Answer without reasoning" / "don't overthink"** — inert or harmful everywhere and **unimplementable where thinking cannot be disabled** (the lineup's knob column marks these: e.g. Claude Opus 5.5, Kimi K3.x / K2.7-Code, GLM-5.3 family, Grok 4.5+, Mistral Large 4, hosted Muse and Muse Spark Open, MiniMax M3.1-Flash, StepFun Step 5, the Qwen3.8-Max open weights; Sonnet 5.5's lowest mode is `between_tools`). Strip unconditionally; the only depth lever is the parameter.
+5. **"Answer without reasoning" / "don't overthink"** — inert or harmful everywhere and **unimplementable where thinking cannot be disabled** (the lineup's knob column marks these: e.g. Claude Opus 5.5, Kimi K3.x / K2.7-Code, GLM-5.3 family and GLM-5.4 on the Coding Plan (`disabled` silently becomes `low`), Grok 4.5+, Mistral Large 4, hosted Muse and Muse Spark Open, MiniMax M3.1-Flash, StepFun Step 5, the Qwen3.8-Max open weights; Sonnet 5.5's lowest mode is `between_tools`). Strip unconditionally; the only depth lever is the parameter.
 
 #### Inside the Claude family
 
 If the prompt touches any of these and the Claude version is unknown, ask:
 
-| Axis | Fable 5.1 | Opus 5.5 (Opus 5 baseline) | Sonnet 5.5 | Haiku 5.5 |
+| Axis | Fable 5.2 | Opus 5.5 (Opus 5 baseline) | Sonnet 5.5 | Haiku 5.5 |
 |---|---|---|---|---|
-| Self-review / "double-check your answer" | neutral | **strip — over-verifies** | not addressed | not addressed |
-| Task check ("run a real check that exercises the change") | fine | fine (task verification) | **official snippet at `low`** | **official snippet at `low`/`medium`** |
-| Subagent delegation wording | boundaries | boundaries + cap | stop self-started reviewer subagents at `xhigh`/`max` | ? |
-| Narration between tool calls | quiet — don't suppress | narrates more — describe the shape | updates arrive as thinking blocks | ? |
-| Thinking off-switch | none | none | `between_tools` (≤ `high`) | `disabled` (≤ `high`) |
+| Self-review / "double-check your answer" | not addressed — may self-start reviewer subagents at `xhigh`/`max` | **strip — over-verifies** | not addressed | not addressed |
+| Task check ("run a real check that exercises the change") | not addressed | fine (task verification) | **official snippet at `low`** | **official snippet at `low`/`medium`** |
+| Subagent delegation wording | harness-dependent — review standing "delegate" lines; the subagent tool description states cost | boundaries + cap | stop self-started reviewer subagents at `xhigh`/`max` | ? |
+| Narration between tool calls | quiet — client first, then a harness reminder | narrates more — describe the shape | updates arrive as thinking blocks | ? |
+| Thinking off-switch | none — think-less lines inert at ≥ `medium` | none | `between_tools` (≤ `high`) | `disabled` (≤ `high`) |
 | Forced `tool_choice` | 400 | 400 | 400 | accepted (no thinking block) |
 
 The verification rows are the sharpest: a `[CRITICAL] strip self-review` on Opus 5.5 and an `[ADD] real-check paragraph` on Haiku 5.5 at `low` are both correct, because one is a ritual and the other is part of the task. Universal wording that survives the family: `models/claude.md § Universal` rule 7.
@@ -330,7 +330,7 @@ Each finding points to the exact line or phrase, with current behavior vs. expec
 | Ad-hoc prompts | Functional role sentence; success criteria; one or two examples (Claude) or zero-shot + criteria (GPT) |
 | Long-context / RAG prompts | Document at top / question at bottom; quote-grounding; permission to say "I don't know" |
 | Agentic coding prompts | Anti-overengineering / scope snippet; anti-hard-coding; subagent-orchestration guidance |
-| Unattended / async agents | The vendor's autonomous-run block where one exists (Fable 5.1, Opus 5.5 — `model-audits.md`); an explicit list of pre-authorized vs confirm-first actions |
+| Unattended / async agents | The vendor's autonomous-run block where one exists (Fable 5.2 `# Finishing work`, Fable 5.1, Opus 5.5 — `model-audits.md`); an explicit list of pre-authorized vs confirm-first actions |
 | Chat or research agents that answer from training knowledge | The vendor's search trigger line (Fable 5.1, Sonnet 5.5, Haiku 5.5 — `models/claude.md`) — not a blanket "always search" |
 | Creative / advisory whole-agent domain | Creative-domain kernel (`references/patterns.md`); out-of-band advice on effort |
 | Non-English prompt / target output | `references/multilingual.md`: style anchor in the target language; **whitelist** of allowed English terms; thinking-language vs output-language split; final-position language gate |

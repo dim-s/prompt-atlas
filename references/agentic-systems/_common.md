@@ -155,7 +155,7 @@ A bare `AGENTS.md` at project root meant to be read by multiple agents. Apply th
 | Step prescription | Outcome-first; steps as "typical sub-tasks, choose order yourself" | GPT treats step prescription as noise (5.5 guide) |
 | Few-shot examples | Skip unless format genuinely strict | GPT reasoning models are hurt by them (5.5 guide) |
 | Persona / role | **CONTRADICTION** — Gemini wants persona (+5%), GPT hurts | Surface to user; see SKILL.md Step 4 (contradiction detection). Compromise: methodological anchors only ("Apply systems-thinking lenses..."), drop credential-naming |
-| Temperature in body | Don't reference temperature | Ignored on Gemini 4 / 3.6+, 400 on every Claude, unsupported on GPT-6 Astra / 6.1 Sol — dead weight everywhere |
+| Temperature in body | Don't reference temperature | Ignored on Gemini 4 / 3.6+, 400 on every Claude, unsupported on GPT-6 Astra / 6.1 Sol / 6.2 Astra / 6.2 Sol — dead weight everywhere |
 | Tool guidance | Inside tool description, not AGENTS.md | OpenAI's strong split |
 | Reasoning prompts | Never "think step by step" in body | All three vendors prefer the API parameter |
 | CoT scaffolding | Strip entirely | Hurts on Gemini 3.x and GPT (5.5 guide); tolerated on Claude (so safe to remove) |

@@ -51,7 +51,7 @@ The folk model says: "the prompt was unclear, so the model mixed languages". The
 
 - **OpenAI's [GPT-5.5 prompting guide](https://cdn.openai.com/API/docs/gpt-5-5_prompting_guide.pdf) and [Codex prompting guide](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide) do not mention multilingual behavior at all.** Notable silence — treat any cross-language requirement on GPT-5.x as user-implemented from scratch.
 - Tokenizer rebuilt; non-Latin scripts more efficient than GPT-4.x. Doesn't fix lexical drift.
-- GPT-Live 1's guide is the one OpenAI text that gives language guidance: *"Write the prompt and examples in the language you want the assistant to speak, and specify any pronunciations that matter."*
+- The GPT-Live guide (written for GPT-Live 1.1, covering GPT-Live 1) is the one OpenAI text that gives language guidance: *"Write the prompt and examples in the language you want the assistant to speak, and specify any pronunciations that matter."*
 - 5.5 was more aggressive about pruning "redundant" instructions — language instructions that are repeated may be dropped by the model's own attention budgeting. Counter: put the language constraint where it matters (final position) and don't dilute it with stylistic adjectives in three places.
 
 ### Gemini (Gemini 4 / 3.1 Pro / Flash / Flash-Lite)

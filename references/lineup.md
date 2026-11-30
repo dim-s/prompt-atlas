@@ -1,6 +1,6 @@
 # Model lineup — ids, status, reasoning knob, where to read
 
-State as of **2026-11-21** (Google section; other vendors as of 2026-10-31). One row per model the atlas covers; the vendor files hold the prompting guidance, this file holds the facts needed to pick the right section and to know which knob exists. **Knob values are runtime parameters — surface them to the user, never write them into a prompt** (`SKILL.md` § Reasoning-depth knobs). Models two generations behind or retired by the vendor live in `archive/` (`archive/README.md`); a row here that points into `archive/` only says where the section went.
+State as of **2026-11-30** (Anthropic, OpenAI, Z.ai and Alibaba sections; Google as of 2026-11-21; other vendors as of 2026-10-31). One row per model the atlas covers; the vendor files hold the prompting guidance, this file holds the facts needed to pick the right section and to know which knob exists. **Knob values are runtime parameters — surface them to the user, never write them into a prompt** (`SKILL.md` § Reasoning-depth knobs). Models two generations behind or retired by the vendor live in `archive/` (`archive/README.md`); a row here that points into `archive/` only says where the section went.
 
 When a row and a vendor file disagree, the vendor file wins (it carries the source); fix the row in the same change.
 
@@ -10,7 +10,8 @@ When a row and a vendor file disagree, the vendor file wins (it carries the sour
 
 | Model (id) | Status + date | Reasoning knob — param, ladder, default, **can it be disabled** | Read |
 |---|---|---|---|
-| Claude Fable 5.1 (`claude-fable-5-1`); Mythos 5.1 (`claude-mythos-5-1`, Project Glasswing only) | current top tier, Sep 2026 | `effort` low…max, default `high`; adaptive thinking always on — cannot be disabled | claude.md § Claude Fable 5.1 |
+| Claude Fable 5.2 (`claude-fable-5-2`); Mythos 5.2 (`claude-mythos-5-2`, verified organizations only, e.g. the Cyber Verification Program) | current top tier, 2026-11-09 | `effort` low…max, default `high`; adaptive thinking always on — cannot be disabled; prompt lines asking for less thinking don't stop it at ≥ `medium` | claude.md § Claude Fable 5.2 (delta on § Fable 5.1) |
+| Claude Fable 5.1 (`claude-fable-5-1`); Mythos 5.1 (`claude-mythos-5-1`, verified organizations only; at launch: Project Glasswing participants) | previous Fable (vendor: Legacy, still available), 2026-09-01 | `effort` low…max, default `high`; adaptive thinking always on — cannot be disabled | claude.md § Claude Fable 5.1 |
 | Claude Opus 5.5 (`claude-opus-5-5`) | current Opus, 2026-09-22 | `effort` low…max, default `medium`; **thinking cannot be disabled** (`disabled` / budgets → 400) | claude.md § Claude Opus 5.5 (on § Opus 5 baseline) |
 | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | current Sonnet, 2026-09-28 | `effort` low…max, API default `high` (Claude Code / apps `medium`); `disabled` → 400, lowest mode `between_tools` at ≤ `high` | claude.md § Claude Sonnet 5.5 |
 | Claude Haiku 5.5 (`claude-haiku-5-5`) | current Haiku, 2026-10-07 | `effort` low…max, default `medium` (first Haiku with effort); `disabled` allowed at ≤ `high`; `between_tools` → 400 | claude.md § Claude Haiku 5.5 |
@@ -20,15 +21,18 @@ When a row and a vendor file disagree, the vendor file wins (it carries the sour
 
 | Model (id) | Status + date | Reasoning knob — param, ladder, default, **can it be disabled** | Read |
 |---|---|---|---|
-| GPT-6 Astra (`gpt-6-astra`) | current, top; system card 2026-09-03 | `reasoning.effort` / `reasoning_effort` low/medium/high/xhigh/max; no default named on model page; cannot be disabled (no `none`) | gpt.md § GPT-6 family, § GPT-6 Astra |
-| GPT-6.1 Sol (`gpt-6.1-sol`) | current, released 2026-09-29 | same param; low/medium/high/xhigh/max, default `medium`; no `none` / `minimal` — cannot be disabled | gpt.md § GPT-6.1 Sol and GPT-6.1 Terra |
+| GPT-6.2 Astra (`gpt-6.2-astra`) | current, top (vendor: "flagship"), 2026-11-17 | `reasoning.effort` / `reasoning_effort`; `none` rejected — cannot be disabled; guide: start `medium`, from `none` / `minimal` use `low`; default and upper steps not named on the model page | gpt.md § GPT-6.2 |
+| GPT-6.2 Sol (`gpt-6.2-sol`) | current, 2026-11-17 (the newest Sol) | same as 6.2 Astra | gpt.md § GPT-6.2 |
+| GPT-6 Astra (`gpt-6-astra`) | live, previous top (6.2 Astra replaced it 2026-11-17); system card 2026-09-03 | `reasoning.effort` / `reasoning_effort` low/medium/high/xhigh/max; no default named on model page; cannot be disabled (no `none`) | gpt.md § GPT-6 family, § GPT-6 Astra |
+| GPT-6.1 Sol (`gpt-6.1-sol`) | live (6.2 Sol is newer), released 2026-09-29 | same param; low/medium/high/xhigh/max, default `medium`; no `none` / `minimal` — cannot be disabled | gpt.md § GPT-6.1 Sol and GPT-6.1 Terra |
 | GPT-6.1 Terra (`gpt-6.1-terra`) | current, released 2026-10-26 | same param; none/low/medium/high/xhigh/max, default `medium`; disable with `none` | gpt.md § GPT-6.1 Sol and GPT-6.1 Terra |
 | GPT-6 Sol (`gpt-6-sol`) | current (live, superseded by 6.1 Sol), 2026-09-22 | same param; none … max, default `medium`; disable with `none` | gpt.md § GPT-6 Sol and GPT-6 Luna |
 | GPT-6 Luna (`gpt-6-luna`) | current, 2026-09-22 | same param; none … max, default `medium`; disable with `none` | gpt.md § GPT-6 Sol and GPT-6 Luna |
-| GPT-Live 1 (`gpt-live-1`) | current, GA 2026-09-10 (voice, Live endpoint) | none documented on the model page (backend model carries reasoning) | gpt.md § GPT-Live 1 |
+| GPT-Live 1.1 (`gpt-live-1.1`) | current, 2026-11-19 (voice, Live endpoint; the Getting-started default) | none documented on the model page (backend model carries reasoning) | gpt.md § GPT-Live |
+| GPT-Live 1 (`gpt-live-1`) | live, GA 2026-09-10 (voice, Live endpoint); 1.1 is newer | none documented on the model page (backend model carries reasoning) | gpt.md § GPT-Live › GPT-Live 1 |
 | GPT-5.6 Sol / Terra / Luna (`gpt-5.6-sol` / `-terra` / `-luna`) | previous generation, 2026-07-09 (press date); not deprecated in API | `reasoning_effort` none/low/medium/high/xhigh/max, default `medium` (reasoning guide); disable with `none` | gpt.md § GPT-5.6 |
 
-Not models: GPT-6.1 Astra and GPT-6.1 Luna do not exist (404). GPT-6 Rosalind (`gpt-6-rosalind`, 2026-10-30, trusted access, life sciences) is out of scope.
+Not models: GPT-6.1 Astra, GPT-6.1 Luna, GPT-6.2 Terra and GPT-6.2 Luna do not exist (model pages 404, re-checked 2026-11-30). GPT-6 Rosalind (`gpt-6-rosalind`, 2026-10-30, trusted access, life sciences) is out of scope.
 
 ### Google — Gemini
 
@@ -60,7 +64,8 @@ Not models: GPT-6.1 Astra and GPT-6.1 Luna do not exist (404). GPT-6 Rosalind (`
 
 | Model (id) | Status + date | Reasoning knob — param, ladder, default, **can it be disabled** | Read |
 |---|---|---|---|
-| GLM-5.3 (`glm-5.3`) | current; mid-Aug 2026 (launch 17.08 per coverage); weights on HF 25.08 | `reasoning_effort` low/high/max, default max; **cannot be disabled** (`thinking.type` only `enabled`) | glm.md § GLM-5.3 |
+| GLM-5.4 (`glm-5.4`; Claude Code `glm-5.4[1m]`) | newest flagship, 23.11.2026; **GLM Coding Plan / ZCode / chat only — Model API after Z.ai's security assessment; weights promised, not released** | Coding Plan: effort `low`/`high`/`max`, default `max` (`minimal`/`light`→`low`, `medium`→`high`, `xhigh`/`ultra`→`max`, unknown→`max`); **`thinking.type: disabled` → `low`, still thinks — no real off-switch**; Preserved Thinking on by default (`clear_thinking: false`, all endpoints). API effort surface: undocumented | glm.md § GLM-5.4 |
+| GLM-5.3 (`glm-5.3`) | newest on the pay-as-you-go API; on the Coding Plan superseded by GLM-5.4; mid-Aug 2026 (launch 17.08 per coverage); weights on HF 25.08 | `reasoning_effort` low/high/max, default max; **cannot be disabled** (`thinking.type` only `enabled`) | glm.md § GLM-5.3 |
 | GLM-5.3-Flash (`glm-5.3-flash`) | current cost/multimodal sibling; 26.08.2026 | same as GLM-5.3; `clear_thinking` flag | glm.md § GLM-5.3-Flash |
 | GLM-5.3-FlashX (`glm-5.3-flashx`) | current fast tier (200 tok/s); date not stated by vendor; not on Coding Plan | same as GLM-5.3-Flash | glm.md § GLM-5.3-FlashX |
 | GLM-5.3-FlashX-Legal (`glm-5.3-flashx-legal`) | enterprise-only by application (~21.10, inferred from an image path) | same surface as FlashX (by docs page) | glm.md § GLM-5.3-FlashX (one line) |
@@ -70,7 +75,8 @@ Not models: GPT-6.1 Astra and GPT-6.1 Luna do not exist (404). GPT-6 Rosalind (`
 
 | Model (id) | Status + date | Reasoning knob — param, ladder, default, **can it be disabled** | Read |
 |---|---|---|---|
-| Qwen3.8-Max (`qwen3.8-max`; open `Qwen3.8-2.4T-A95B`) | current; GA 03.08.2026, weights 12.08 | `reasoning_effort` low/medium/xhigh, default xhigh; hosted: `enable_thinking` can disable; open 2.4T: thinking-only | qwen-frontier.md § Qwen3.8-Max, rule #3 |
+| Qwen4-Max (`qwen4-max`; preview id `qwen4-max-preview` retired 25.11.2026, routed to `qwen4-max`) | current; preview 11.11.2026, GA 16.11.2026; hosted-only (no open weights as of 30.11) | `reasoning_effort` low/high/xhigh, **default high** (`medium`→high, `max`→xhigh, `none` off) or `thinking_budget`; hybrid, on by default, `enable_thinking: false` disables; `preserve_thinking` on | qwen-frontier.md § Qwen4-Max, rule #3 |
+| Qwen3.8-Max (`qwen3.8-max`; open `Qwen3.8-2.4T-A95B`) | previous Max; GA 03.08.2026, weights 12.08; still served (no retirement notice, 30.11) | `reasoning_effort` low/medium/xhigh, default xhigh; hosted: `enable_thinking` can disable; open 2.4T: thinking-only | qwen-frontier.md § Qwen3.8-Max, rule #3 |
 | Qwen3.8-Flash (`qwen3.8-flash`; open `Qwen3.8-Flash-Next`) | current cost tier; 25–27.08.2026 | `reasoning_effort` low/medium/xhigh, default xhigh; `enable_thinking` on by default, can disable (both surfaces); `preserve_thinking` hosted off / open on | qwen-frontier.md § Qwen3.8-Flash, rule #3 |
 | Qwen3.8-Omni-Flash (`qwen3.8-omni-flash`) | current, API-only; 18.09.2026 | `reasoning_effort`; hybrid, on by default (raw); default xhigh, `none` disables (secondary) | qwen-frontier.md § Qwen3.8-Omni-Flash |
 | Qwen3.7-Max (`qwen3.7-max`) | previous; 20–21.05.2026; still supported (no retirement notice found) | thinking toggle (`enable_thinking`), hybrid on Qwen Cloud | qwen-frontier.md § Qwen3.7-Max |

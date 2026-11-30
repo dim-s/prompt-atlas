@@ -76,9 +76,22 @@ Codex supports subagents conceptually similar to Claude Code's. The subagent def
 ### Frontmatter fields that affect wording review
 
 Optional fields the parent session inherits unless overridden:
-- `model` — e.g., `gpt-6.1-sol`, `gpt-6-luna`, `gpt-6.1-terra`. The body's wording must be tuned for this specific model — read the matching section in `../models/gpt.md`. A subagent still pinned to `gpt-5.5`, `gpt-5.4`, `gpt-5.4-mini`, `gpt-5.3-codex` or `gpt-5.2` is a finding under ChatGPT sign-in: those are retired or deprecated in Codex (GPT-5.5 since 2026-10-14, replaced by `gpt-6.1-sol`, or `gpt-6-luna` on Free / Go).
-- `model_reasoning_effort` — the ladder is per model: `none` … `max` on GPT-6.1 Terra, GPT-6 Sol, GPT-6 Luna and GPT-5.6; `low` … `max` with no `none` on GPT-6 Astra and GPT-6.1 Sol (`../models/gpt.md` § GPT-6 family). This is the **single biggest non-wording lever** affecting subagent behavior. If the user reports under-reasoning, raise this before rewriting the body.
+- `model` — e.g., `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-sol`, `gpt-6-luna`, `gpt-6.1-terra`. The body's wording must be tuned for this specific model — read the matching section in `../models/gpt.md`. A subagent still pinned to `gpt-5.5`, `gpt-5.4`, `gpt-5.4-mini`, `gpt-5.3-codex` or `gpt-5.2` is a finding under ChatGPT sign-in: those are retired or deprecated in Codex (GPT-5.5 since 2026-10-14, replaced by `gpt-6.1-sol`, or `gpt-6-luna` on Free / Go).
+- `model_reasoning_effort` — the ladder is per model: `none` … `max` on GPT-6.1 Terra, GPT-6 Sol, GPT-6 Luna and GPT-5.6; `low` … `max` with no `none` on GPT-6 Astra and GPT-6.1 Sol; `none` rejected on GPT-6.2 Astra / Sol (`../models/gpt.md` § GPT-6 family, § GPT-6.2). This is the **single biggest non-wording lever** affecting subagent behavior. If the user reports under-reasoning, raise this before rewriting the body.
 - `description` — the delegation trigger. Same wording rules as Claude subagent descriptions in `../artifacts.md`.
+
+### GPT-6.2 in Codex (Prompting GPT-6.2 in Codex, 2026-11)
+
+OpenAI's Codex page for the 6.2 family (both Astra and Sol) adds four wording moves on top of `../models/gpt.md` § GPT-6.2:
+
+- **Say what you'll check.** *"Describe what you need the way you'd ask a colleague who knows the project, then tell Codex what you'll look for when you review the work."* Example given: *"If an icon needs to be recognizable in a 24-pixel toolbar, say so."*
+- **Delegation is permission, not a rule.** *"tell Codex to use subagents as needed. That gives Codex permission to decide when parallel work will help and how to divide the task."* For recurring work, *"put that instruction in the relevant skill or `AGENTS.md` and say when it applies."* At **Ultra**, *"Codex decides on its own when to bring in subagents."* The subagents page still lists manual triggers (*"spawn two agents," "delegate this work in parallel"*) and wants the prompt to say *"how to divide the work, whether Codex should wait for all agents before continuing, and what summary or output to return."*
+- **Keep `AGENTS.md` lean.** *"Use `AGENTS.md` for project requirements and conventions that Codex can't infer from the code, tests, or docs. Include a workflow when the project depends on it. Leave routine decisions about how to do the work to Codex."*
+- **Shared-machine etiquette is prompt text.** *"ask each to consider how many builds or tests it needs to run at once and to leave CPU and memory available for other work where possible… have each agent stop the background jobs it started and remove the temporary files it created"*.
+
+Effort is described as task depth, not wording: *"A quick survey can use Medium. Tracing even one suspected cause across several systems can warrant High. Consider Extra High when several causes may interact"*. Subagents: *"When the parent agent uses GPT-6.2 Astra or GPT-6.2 Sol, start with the same model and reasoning effort for its subagents."* Default context in Codex: 6.2 Astra 272K, 6.2 Sol 500K.
+
+The system card's blocker-omission regression is mitigated inside Codex by its developer prompt (`../models/gpt.md` § GPT-6.2 › Blocker omission) — a Codex agent doesn't need the extra line, a direct-API copy of the same agent does.
 
 ### Wording differences from Claude subagents
 
@@ -233,7 +246,7 @@ This mirrors the subagent / skill description rules — same delegation heuristi
 | Hooks | settings.json hooks | `hooks.json` / `config.toml [hooks]` | Wording-equivalent: same "wording vs hook" trade-off applies |
 | Headless | one-shot CLI invocation | `codex exec` | Codex makes this a first-class mode; tune ad-hoc prompts for non-interactive execution |
 | MCP | supported | supported (STDIO + HTTP) | MCP tool descriptions are the same wording surface on both sides |
-| Reasoning depth control | `effort: low/medium/high/xhigh` | `model_reasoning_effort`, ladder per model (`none` on 6.1 Terra / 6 Sol / 6 Luna / 5.6; not on 6 Astra / 6.1 Sol); changeable mid-conversation since 0.165.0 | Both vendors prefer the parameter over wording; `none` is GPT-only |
+| Reasoning depth control | `effort: low/medium/high/xhigh` | `model_reasoning_effort`, ladder per model (`none` on 6.1 Terra / 6 Sol / 6 Luna / 5.6; not on 6 Astra / 6.1 Sol / 6.2 Astra / 6.2 Sol); changeable mid-conversation since 0.165.0 | Both vendors prefer the parameter over wording; `none` is GPT-only |
 
 When in doubt about a Codex artifact and there's no Codex-specific rule above, fall back to the Claude rule for the same artifact type — they're more often the same than different.
 
@@ -241,6 +254,7 @@ When in doubt about a Codex artifact and there's no Codex-specific rule above, f
 
 ## Source notes
 
+- GPT-6.2 in Codex, default contexts, subagent effort: https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra.md, https://learn.chatgpt.com/docs/models.md, https://learn.chatgpt.com/docs/agent-configuration/subagents.md — read 2026-11-30 (raw). Codex CLI default model: not found on these pages.
 - Skill paths, skill-list budget, description rule, `[[skills.config]]`, `agents/openai.yaml` `allow_implicit_invocation`, symlinks: https://learn.chatgpt.com/docs/build-skills.md — read 2026-10-31 (raw).
 - Custom prompts deprecated (2026-01-22); `.codex/skills` in the December 2025 skills launch note; Codex CLI 0.163.0–0.166.0 notes (mid-conversation effort, memory v2, `/presets`, inline `/model`): https://learn.chatgpt.com/docs/changelog (HTML, tags stripped) — read 2026-10-31 (raw). Docs index entry "Custom Prompts: Deprecated. Use skills for reusable prompts": https://learn.chatgpt.com/llms.txt — read 2026-10-31 (raw).
 - GPT-5.5 / 5.4 / 5.2 / 5.3-codex retirement in Codex, GPT-6.1 Terra CLI version: https://learn.chatgpt.com/docs/models.md — read 2026-10-31 (raw).

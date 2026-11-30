@@ -8,6 +8,22 @@ Archived models have no checklist here — if a prompt still targets one, read `
 
 ## Anthropic — Claude
 
+### Claude Fable 5.2 / Mythos 5.2 (or migrated from Fable 5.1)
+
+No "runs unchanged" promise this time — review carried-over text before adding anything (`claude.md § Fable 5.2`).
+- `[CRITICAL]` "show / explain your reasoning" in a prompt, **skill or tool description** → `reasoning_extraction`; fallback won't retry it (§ Fable 5.2 › Safeguards).
+- Think-less lines ("answer directly without deliberating") — remove; depth is effort, surfaced out-of-band. Flag a small `max_tokens` that relied on such a line (§ Depth is the effort setting).
+- Standing "delegate" lines in prompts, skills, agent files — read first; if the agent over-delegates, rewrite the subagent tool description (cost, when worth it, how to brief), not the system prompt (§ Subagents).
+- Opus 5.5's "treat that answer as done" pair — out where the model should catch its own earlier mistakes (§ checklist).
+- Accumulated cautions in memory / notes / skills: absolute "never" → rule with its exception; "stop at the first error" → narrow or remove; list the steps that need no approval; approval lists name specific actions (§ Keep caution from piling up, § Approvals).
+- Hard style limits on sentences → remove; for final reports add the `# Communicating clearly` block (§ Final reports).
+- Agents at `low` / `medium` that end turns with what remains, an offer to continue, or a stop at an ordinary error → the `# Finishing work` block; keep the confirmation step for risky actions (§ Finish the whole task).
+- Ownership sentence present? Only where the agent owns the design; never together with a minimal-change brief — a scope rule doesn't cancel it (§ Say who owns the code).
+- Silent long turns: check the client first, then the harness reminder, then intent + recap text (§ Long turns).
+- A token budget shown in the prompt → test without it (§ checklist).
+- Sandboxed agents: describe the sandbox and its rules in the system prompt (§ System card).
+- Out-of-band: prompt edits only in new conversations (prefix check → 400); router / fallback off 5.2 loses its thinking; `computer_20251124` → 400; advisor must be 5.2; re-sweep effort from `high`.
+
 ### Claude Fable 5.1 / Mythos 5.1 (or migrated from Fable 5)
 
 Runs on Fable 5 prompts; look for the handful of deltas rather than rewriting.
@@ -68,6 +84,36 @@ Runs on Haiku 4.5 prompts; most deltas are harness rules plus a few official lin
 
 ## OpenAI — GPT
 
+### GPT-6.2 Astra (or migrated from GPT-6 Astra / GPT-6.1 Sol)
+
+- Revisit global "be concise" lines: the default is concise again. State length and structure per deliverable (gpt.md § GPT-6.2 › Writing style).
+- Long or multi-agent runs: add the self-contained final-answer snippet (§ GPT-6.2 › Writing style).
+- Autonomous runs: add the task-completion and assumption snippets. Name which decisions need the user (§ GPT-6.2 › Task completion).
+- *Unverified:* a direct-API agent gets an explicit "name every obstacle" line. The system card's fix is the Codex developer prompt, which the API doesn't apply (§ GPT-6.2 › Blocker omission).
+- Coding agents: state the conventions, the change scope and the test policy. The vendor snippet skips new tests by default (§ GPT-6.2 › Coding style).
+- Frontend: name imagery and typography, add the text-element rule, give a visual reference (§ GPT-6.2 › Frontend design).
+- Don't port the GPT-6 Astra deltas as 6.2 facts: skill sensitivity, under-delegation, the phrase list (§ GPT-6.2 › Not carried over).
+- [CRITICAL] Out-of-band: effort `none` is rejected. `none` / `minimal` → `low`; a new integration starts at `medium`. Remove `temperature` / `top_p` / `logprobs` / `top_logprobs`. Tools need the Responses API (§ GPT-6.2 › Out-of-band).
+- Out-of-band: stable instructions go in the first `developer` message, not in top-level `instructions` (now appended after `input`). Change instructions by appending a `developer` message, not by editing an earlier one (§ GPT-6.2 › Prompt placement).
+- In Codex, size the prompt architecture for the 272K default window (§ GPT-6.2 Sol bullet on Codex context).
+
+### GPT-6.2 Sol (or migrated from GPT-6.1 Sol)
+
+- Say which Sol: 5.6, 6, 6.1 and 6.2 are different models (§ GPT-6.2 › GPT-6.2 Sol).
+- Use the 6.2 family block. Its behavior notes are written about Astra; apply them when the symptom shows (§ GPT-6.2).
+- A prompt that overrides a default (one-sided argument, accepted premise, fixed stance) states the override explicitly and is tested: Sol followed such overrides less often than 6.2 Astra (§ GPT-6.2 › GPT-6.2 Sol).
+- *Unverified:* the blocker line, as for Astra — the system card reports the omission for both models.
+- [CRITICAL] Out-of-band: same as 6.2 Astra (`none` rejected, sampling removed, tools via Responses). Codex default context stays 500K.
+
+### GPT-Live 1.1 (or migrated from GPT-Live 1)
+
+- [CRITICAL] Write delegation in plain words: `Delegate to the backend when:` / `Do not delegate when:`. A 1.1 prompt with `<|SpawnThinking|>` was written for `gpt-live-1` — rewrite to the 1.1 template and test (§ GPT-Live › GPT-Live 1.1).
+- Keep the `Backchannel policy` / `Interruption policy` / `Delegation policy` headings (§ GPT-Live).
+- Split the prompt: role, style and when to delegate in the Live prompt; procedures, tool names and schemas in the backend (§ GPT-Live).
+- Silent context goes in short natural language. Summarize JSON and Markdown tables before sending them (§ GPT-Live).
+- Verbatim text: the `<say>` instruction plus a check of the spoken output. Guaranteed wording, required silence and an exact stop on interruption belong to the application (§ GPT-Live).
+- "Stop talking" yields speech; cancelling a task is a backend action (§ GPT-Live).
+
 ### GPT-6 Astra (or migrated from GPT-5.6)
 
 - If it should run autonomously: add the initiative / approval-at-the-end snippets, and name a confirmation policy for consequential actions (gpt.md § GPT-6 Astra › Initiative).
@@ -101,10 +147,10 @@ Runs on Haiku 4.5 prompts; most deltas are harness rules plus a few official lin
 
 ### GPT-Live 1 (or migrated from a Realtime voice prompt)
 
-- [CRITICAL] Request backend work with `Generate <|SpawnThinking|>`, not "delegate to the backend". A spoken "I'm checking" is not delegation (§ GPT-Live 1).
-- Keep the `Backchannel policy` / `Interruption policy` / `Delegation policy` headings and the three delegation labels (§ GPT-Live 1).
-- Split the prompt. The Live prompt carries role, style and when to delegate, with capabilities in plain language. The backend carries procedures, tool names and schemas (§ GPT-Live 1).
-- Strip scripted wording for ordinary replies. Move "exact stop on interruption", required silence and exact greetings to the application (§ GPT-Live 1).
+- [CRITICAL] On `gpt-live-1` only: replace "Delegate to the backend" with `Generate <|SpawnThinking|>` and "Do not delegate" with `Do not generate <|SpawnThinking|>` in every prompt line, translation and reuse controls included. A spoken "I'm checking" is not delegation (§ GPT-Live › GPT-Live 1).
+- Keep the `Backchannel policy` / `Interruption policy` / `Delegation policy` headings (§ GPT-Live).
+- Split the prompt. The Live prompt carries role, style and when to delegate, with capabilities in plain language. The backend carries procedures, tool names and schemas (§ GPT-Live).
+- Strip scripted wording for ordinary replies. Move "exact stop on interruption", required silence and exact greetings to the application (§ GPT-Live).
 
 ### GPT-5.6 (or migrated from GPT-5.5)
 
@@ -189,6 +235,16 @@ Runs on Haiku 4.5 prompts; most deltas are harness rules plus a few official lin
 - On K2.7-Code, strip "don't overthink" and reasoning-shaping cost controls; model choice is the only lever. — kimi.md § K2.7-Code
 - Prompts still pinned to `kimi-k2.5` / `kimi-k2-*` ids get 404. This is a migration case. — kimi.md § K2.6, `archive/models/kimi.md`
 
+### GLM-5.4 (Coding Plan; or migrated from GLM-5.3)
+
+- Confirm the surface first. GLM-5.4 is Coding-Plan-only; a product prompt or config that targets `glm-5.4` on the pay-as-you-go API has no documented model behind it yet. — glm.md § GLM-5.4
+- Strip every "don't think / answer immediately / don't overthink" line. On the Coding Plan no mode runs without reasoning: `disabled` becomes `low`. For latency, use `/effort low` out-of-band. Don't tell the user `disabled` will error; that is GLM-5.3's API rule. — glm.md § GLM-5.4, rule #1
+- Don't fight the vendor-admitted "marathon thinking" in prose. Lower effort, and make sure long-horizon prompts carry success criteria and a stop condition. — glm.md § GLM-5.4, rule #7
+- Under Claude Code on the Coding Plan, effort is `/effort` (`medium` runs as `high`). Keep the `<reasoning_content>` re-injection only for third-party routers. — glm.md § GLM-5.4, rule #1
+- Before diagnosing multi-turn "forgetting", check that the harness round-trips unmodified, correctly ordered `reasoning_content`. Preserved Thinking is on by default on every endpoint. — glm.md § GLM-5.4
+- Check delegation rules that assume a cheaper subagent model. In Z.ai's Claude Code config all three tiers run `glm-5.4[1m]`. — glm.md § GLM-5.4
+- Family defaults stay unmeasured on 5.4 (`?`): keep `AGENTS.md` under ~4 KiB and use functional roles only. — glm.md rules #3, #4
+
 ### GLM-5.3 / 5.3-Flash / FlashX (or migrated from GLM-5.2)
 
 - `[CRITICAL]` A config sending `thinking.type: "disabled"` fails. Per Z.ai's notice, switch to `enabled` + `reasoning_effort: low` before changing the model id, and delete the matching "don't think" prose. — glm.md § GLM-5.3 Migration
@@ -196,16 +252,25 @@ Runs on Haiku 4.5 prompts; most deltas are harness rules plus a few official lin
 - Keep the load-bearing `AGENTS.md` under ~4 KiB; the 1M window does not lift that limit. — glm.md rule #4, § router pattern
 - Strip identity pinning and self-identification checks; use functional roles only. — glm.md rule #3
 - For long-horizon tasks, use the vendor's shape: analyse, build, run/compare, iterate, then report what was verified and what risks remain. Add "don't fabricate data; cite sources" where business data is involved. — glm.md rule #7
-- Check the endpoint and the `clear_thinking` setting before diagnosing multi-turn "forgetting". The API and the Coding Plan default Preserved Thinking differently. — glm.md § GLM-5.3 Migration, § FlashX
+- Check the endpoint and the `clear_thinking` setting before diagnosing multi-turn "forgetting". For models before GLM-5.4 the API and the Coding Plan default Preserved Thinking differently (GLM-5.4: on everywhere). — glm.md § GLM-5.3 Migration, § FlashX
 
 ### GLM-5.2
 
 - `reasoning_effort` (`high`/`max`, default `max`) is the primary thinking lever. `none`/`minimal` turn thinking off, so a "no thinking" config is valid here (unlike on 5.3). — glm.md § GLM-5.2
-- Same rules #1, #3, #4 as above. Flag that 5.3 is the forward path and that its migration breaks `disabled`. — glm.md § GLM-5.3 Migration
+- Same rules #1, #3, #4 as above. Flag that 5.3 is the forward path on the API (5.4 on the Coding Plan) and that its migration breaks `disabled`. — glm.md § GLM-5.3 Migration
+
+### Qwen4-Max (or migrated from Qwen3.8-Max)
+
+- Replace a pinned `qwen4-max-preview` with `qwen4-max`. The old id still answers (routed since 25.11) but is billed at the standard rate. — qwen-frontier.md § Qwen4-Max
+- Replace "don't think / answer directly" lines and `/no_think` with `enable_thinking: false` or `reasoning_effort: "none"`, out-of-band. `/no_think` is not documented for this model. — qwen-frontier.md § Qwen4-Max, rule #3
+- Re-sweep an effort value carried from 3.8: `medium` maps to `high`, and the default is `high`, not `xhigh`. — qwen-frontier.md rule #3
+- If the harness forces a tool through `tool_choice` with thinking on, flag it: only `auto` / `none` work in thinking mode. State in the prompt when the tool applies. — qwen-frontier.md § Qwen4-Max
+- Flag a multi-turn harness that folds reasoning into `content` or drops it; with CoT Summary on, the encrypted content must be replayed unchanged. — qwen-frontier.md rule #3
+- Don't cite family rules #1, #2 and #4–#7 as Qwen4-Max behavior: they are not re-documented (rule #3, the knobs, is). Keep numbered sections, a self-verification line and granular constraints as cheap defaults. — qwen-frontier.md § Qwen4-Max
 
 ### Qwen3.8-Max / Qwen3.8-Flash (or migrated from Qwen3.7-Max)
 
-- Establish the surface first: hosted Max, hosted Flash, open 2.4T or open Flash-Next. The off-switch, the `preserve_thinking` default and the context window all differ. — qwen-frontier.md rule #3 table, § Qwen3.8-Flash
+- Establish the surface first: hosted Max, hosted Flash, open 2.4T or open Flash-Next (hosted Qwen4-Max has its own checklist above). The off-switch, the `preserve_thinking` default and the context window all differ. — qwen-frontier.md rule #3 table, § Qwen3.8-Flash
 - `[CRITICAL]` On open `Qwen3.8-2.4T-A95B`, strip "don't think" lines; they are unimplementable there. On the other surfaces, replace them with `enable_thinking: false` or effort `low`, out-of-band. — qwen-frontier.md rule #3
 - Flag a hosted-Flash multi-turn agent that assumes reasoning history persists: `preserve_thinking` defaults to `false` on hosted `qwen3.8-flash`. On `qwen3.8-max`, reasoning must go back in `reasoning_content`, never concatenated into `content`. — qwen-frontier.md rule #3, § Qwen3.8-Flash
 - Before lowering effort for agent latency, cite the vendor caution: low effort can cost more in total. — qwen-frontier.md rule #3
